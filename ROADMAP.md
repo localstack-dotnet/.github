@@ -33,7 +33,7 @@ The Client side is done: its functional suite runs every scenario against the la
 
 ### Client: 3.x candidates
 
-[Native AWS endpoint overrides (#27)][client27] can silently route traffic to a different LocalStack instance than `ServiceURL` reports when the values conflict; [presigned S3 URLs (#50)][client50] point at real AWS in the default proxy mode (confirmed on 3.0.0; `useServiceUrl: true` is the workaround). Both are Client workstream items and do not gate Hosting 17.0. Add the identical-value contract test above. Follow-ups from [#83][client83]: decide whether publishing an equal or lower package version should fail instead of warning (the current policy warns); and close two CloudFormation test gaps: no test asserts that the provisioning completion task is canceled, and the per-phase polling deadline is not a cap on the total wait. When .NET 11 reaches GA (2026-11-10), move the Client build off the pinned RC2 SDK.
+[Native AWS endpoint overrides (#27)][client27] can silently route traffic to a different LocalStack instance than `ServiceURL` reports when the values conflict; [presigned S3 URLs (#50)][client50] point at real AWS in the default proxy mode (confirmed on 3.0.0; `useServiceUrl: true` is the workaround). Both are Client workstream items and do not gate Hosting 17.0. Add the identical-value contract test above. Follow-ups from [#83][client83]: decide whether publishing an equal or lower package version should fail instead of warning (the current policy warns); and close two CloudFormation test gaps: no test asserts that the provisioning completion task is canceled, and the per-phase polling deadline is not a cap on the total wait.
 
 ## Next — execute validated upgrades and consumer adoption
 

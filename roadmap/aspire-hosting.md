@@ -292,14 +292,7 @@ Snapshot of `localstack-dotnet/dotnet-aspire-for-localstack`, polled 2026-11-28:
 - **Azure release channel:** stable with 17.0 or a `-preview` package. Decided after X19 and X20.
 - **Package IDs.** `Aspire.Hosting.LocalStack` and `Aspire.Hosting.LocalStack.Azure` if the Aspire team's offer to share the `Aspire.Hosting.*` prefix goes ahead; otherwise `LocalStack.Aspire.Hosting` and `LocalStack.Aspire.Hosting.Azure` ([ADR 0002][adr2]).
 - **Legacy runtime support lifetime.**
-- **Marketing and search** (internal evidence, 2026-11-28, "Floci visibility plan for the LocalStack .NET family", section 7):
-  1. Send the LocalStack heads-up now?
-  2. Is a non-affiliation line accurate, or does an open-source program license need to be disclosed instead?
-  3. A nuget.org prerelease for the public preview, or previews on GitHub Packages only?
-  4. Apply for a NuGet ID prefix reservation for `LocalStack.`?
-  5. The answer if LocalStack asks that a package offering Floci not carry the LocalStack name.
-  6. The venue for the long-form post.
-  7. Whether the metadata fixes that are true today go out before 17.0 or with it.
+- **Marketing and search:** seven owner decisions on outreach, channels and package metadata timing are pending (internal evidence, 2026-11-28, "Floci visibility plan for the LocalStack .NET family", section 7). W8 starts after them.
 
 ## Inbox
 
