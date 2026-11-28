@@ -1,6 +1,6 @@
 # LocalStack .NET roadmap
 
-Last reviewed: 2026-10-25
+Last reviewed: 2026-11-28
 
 This is the organization view of priorities and dependencies across the LocalStack .NET projects. **Now, Next and Later are planning stages, not release promises.** A proposal or open issue needs an accepted scope before delivery; merged source, a published package and verified runtime behavior are separate milestones. Product roadmaps own detailed sequencing and acceptance criteria: the Client keeps its open work in this file, while [Aspire Hosting](roadmap/aspire-hosting.md) and [BadgeSmith](roadmap/badgesmith.md) keep theirs under `roadmap/`. Product repositories hold current behavior and canon, not roadmaps.
 
@@ -13,7 +13,7 @@ This is the organization view of priorities and dependencies across the LocalSta
 | [BadgeSmith](https://github.com/localstack-dotnet/badge-smith) | Package and test badges; an integration consumer and deployment example. [Product roadmap][badge-roadmap]. |
 | [Serverless Demo](https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo) | End-to-end application examples. [Demo roadmap phases][demo-roadmap]. |
 
-The public NuGet stable baseline at review is **LocalStack.Client 3.0.0**, **LocalStack.Client.Extensions 3.0.0** (both published 2026-10-25, [release][client-release]) and **LocalStack.Aspire.Hosting 13.6.0** (published 2026-11-15, [release][aspire-release]). Release and consumer planning must check the intended feed/channel again. [Client feed][client-feed], [Extensions feed][extensions-feed], [Aspire feed][aspire-feed], [Aspire changelog][aspire-changelog].
+The public NuGet stable baseline at review is **LocalStack.Client 3.0.0**, **LocalStack.Client.Extensions 3.0.0** (both published 2026-10-25, [release][client-release]) and **LocalStack.Aspire.Hosting 13.6.0** (published 2026-11-15, [release][aspire-release]). Aspire Hosting 17.0 is in preview: each push to its `release/17.0` integration branch publishes a `17.0.0-preview.N` package to GitHub Packages, not nuget.org. Release and consumer planning must check the intended feed/channel again. [Client feed][client-feed], [Extensions feed][extensions-feed], [Aspire feed][aspire-feed], [Aspire changelog][aspire-changelog].
 
 ## Now — adopt Client 3.0.0 and close the image gap
 
@@ -25,9 +25,15 @@ Client 3.0.0 is the first step of the dependency graph below. A dogfood of the C
 
 The Client side is done: its functional suite runs every scenario against the last token-free image (4.14.0) and the current calendar-versioned image (2026.10.2, workspace CI Auth Token from an organization secret). [Client quality gates][client-quality]. Aspire 13.6.0 defaults to the current image (2026.10.6) with native activation-token support and offers the token-free 4.14.0 as an explicit legacy preset ([Aspire image declaration][aspire-image], [Aspire #25][aspire25]). **LocalStack Auth Tokens activate the platform; AWS API credentials configure/sign service requests.** Keep their setup and troubleshooting distinct. [Token documentation][auth-tokens], [AWS-compatible credentials][aws-credentials].
 
-### Client: 3.0.x candidates
+### Aspire Hosting 17.0
 
-[Native AWS endpoint overrides (#27)][client27] can silently route traffic to a different LocalStack instance than `ServiceURL` reports; [presigned S3 URLs (#50)][client50] point at real AWS in the default proxy mode (confirmed on 3.0.0; `useServiceUrl: true` is the workaround). When .NET 11 reaches GA (2026-11-10), move the Client build off the pinned RC2 SDK.
+17.0 is a full release with breaking changes; 13.x gets no servicing. It adds Floci as a backend next to LocalStack, a separate Azure package, routing by reach with an identity sentinel, dashboard commands and inventory, and TypeScript and Go AppHosts. The [product roadmap][aspire-roadmap] lists every workstream, the open issues and the open decisions; the hosting repository's [ADRs][aspire-adr] record the composition decisions.
+
+**Cross-product dependency:** Hosting 17.0 removes its LocalStack.Client package dependency. On the LocalStack.Client connection style it sets the `LocalStack__*` settings and the standard AWS endpoint and region settings to identical values. The published Client 3.0.0 already handles that case; a Client contract test that pins it on every AWS backend is a prerequisite of Hosting 17.0. No new Client release is needed for it.
+
+### Client: 3.x candidates
+
+[Native AWS endpoint overrides (#27)][client27] can silently route traffic to a different LocalStack instance than `ServiceURL` reports when the values conflict; [presigned S3 URLs (#50)][client50] point at real AWS in the default proxy mode (confirmed on 3.0.0; `useServiceUrl: true` is the workaround). Both are Client workstream items and do not gate Hosting 17.0. Add the identical-value contract test above. Follow-ups from [#83][client83]: decide whether publishing an equal or lower package version should fail instead of warning (the current policy warns); and close two CloudFormation test gaps: no test asserts that the provisioning completion task is canceled, and the per-phase polling deadline is not a cap on the total wait. When .NET 11 reaches GA (2026-11-10), move the Client build off the pinned RC2 SDK.
 
 ## Next — execute validated upgrades and consumer adoption
 
@@ -37,7 +43,7 @@ Refresh each consumer's declared references, then separately establish the resto
 
 | Consumer | Declared LocalStack dependencies at review |
 | --- | --- |
-| [Aspire source][aspire-packages] | Client 3.0.0 / Extensions 3.0.0, published in [13.6.0][aspire-nuspec]. Its [WS3][aspire-roadmap] plans to remove the hosting package's Client dependency. |
+| [Aspire source][aspire-packages] | Client 3.0.0 / Extensions 3.0.0, published in [13.6.0][aspire-nuspec]. Its 17.0 work ([W3][aspire-roadmap]) removes the hosting package's Client dependency. |
 | [BadgeSmith][badge-packages] | Aspire Hosting 13.4.0; Client 2.0.0 / Extensions 2.0.1. |
 | [Serverless Demo][demo-packages] | Aspire Hosting 13.4.0; Client 2.0.0 / Extensions 2.0.0, with [direct application references][demo-profile-project] and an [AppHost using the older overload][demo-apphost]. |
 
@@ -48,8 +54,7 @@ For each accepted upgrade, qualify the relevant client creation/configuration, A
 | Lane | Candidate groups and boundaries |
 | --- | --- |
 | Client configuration | [Application environment precedence (#25)][client25] is a non-breaking candidate. [Legacy-port removal (#26)][client26] is breaking and belongs to a future major. Configuration parity (#32) was closed as not planned on 2026-10-25. |
-| Aspire reliability and API | [Multi-resource health identity (#34)][aspire34] and the supported [host/container port topologies (#24)][aspire24] are fixed and released in 13.6.0. [Socket/DOCKER_HOST (#35)][aspire35] still needs behavioural evidence and does not gate 13.6.0. Product roadmap work also covers backend intent/auto-wiring, callback/bootstrap/lifecycle tests, options/CDK ordering and package/API quality. |
-| Aspire integration research | Licensed features/Lambda debugging and persistence/image options; SES provisioning [#26][aspire26]; dashboard/discovery; endpoints [#12][aspire12]; analyzer, TypeScript/ATS and catalog strategy; upstream Lambda Test Tool/Core and API Gateway reproducers. Hybrid mode, Compose publication, browser/presigned guidance and CodeQL rechecks remain inbox proposals. [Product roadmap][aspire-roadmap], [upstream watch][aspire-upstream]. |
+| Aspire Hosting after 17.0 | All seven open issues ([#12][aspire12], [#18][aspire18], [#24][aspire24], [#25][aspire25], [#26][aspire26], [#34][aspire34], [#35][aspire35]) are planned to close in 17.0, so nothing is deferred past it yet. Real-cloud hybrid is explicitly unsupported; GCP is not in 17.0. Upstream reports and seams are in the product roadmap's W9 and the [upstream watch][aspire-upstream]. [Product roadmap][aspire-roadmap]. |
 | BadgeSmith | Qualify exact deployed artifact/source and effective hosted runtime before claiming ARM64/AL2023 or INIT/memory improvements. The [deploy-and-smoke workflow succeeded][badge-deploy]; complete provenance and performance remain unproven. Keep measurement design separate from a deferred performance CLI. Operational candidates include logging, retention/PITR, abuse controls, retries/alerts and publication/action polish. [#1][badge1] is a preventive route-buffer guard; [#4][badge4] requests CI prerelease-channel selection. [Product roadmap][badge-roadmap]. |
 | Serverless Demo | Its foundation is complete in source. Lambda deployment, API Gateway, Blazor UI and modular CDK examples precede proposed tests/CI, a CloudFormation alternative and advanced multi-region/EventBridge/Step Functions scenarios in its [own phases][demo-roadmap]. The [production-deployment question (#8)][demo8] does not accept that scope or promise an AWS rollout. |
 
@@ -57,8 +62,8 @@ Completed repairs and rejected approaches stay in product history. In particular
 
 ## Needs decision — scope and supporting repositories
 
-- **Support and acceptance:** the Client AOT/framework contract and its image matrix/CI identity were decided in 3.0.0 ([platform boundary][client-platform]). Still open: the breaking-change migration policy for a future Client major (for example #26, and the Client's role next to the AWS SDK's own `AWS_ENDPOINT_URL` support and Aspire WS3), Aspire's current-image matrix, and product-specific acceptance criteria.
-- **Product direction:** decide whether LocalStack for Azure ([Aspire #18][aspire18]) belongs in a separate product effort, and distinguish demo examples from production deployment guidance.
+- **Support and acceptance:** the Client AOT/framework contract and its image matrix/CI identity were decided in 3.0.0 ([platform boundary][client-platform]). Still open: the breaking-change migration policy for a future Client major (for example #26, and the Client's role next to the AWS SDK's own `AWS_ENDPOINT_URL` support), Aspire's current-image matrix, the Aspire Hosting 17.0 stable bar, and product-specific acceptance criteria. Hosting 17.0's connection styles are decided ([ADR 0005][aspire-adr5]).
+- **Product direction:** LocalStack for Azure ([Aspire #18][aspire18]) is a separate Azure package in the Aspire Hosting repository (owner decision, 2026-11-28, [ADR 0002][aspire-adr2]); its release channel and the package IDs are open in the [product roadmap][aspire-roadmap]. Still open: distinguish demo examples from production deployment guidance.
 - **Supporting repositories:** [localstack-docs][docs-readme] contains [documentation content][docs-content] despite its starter README; maintenance/upstream ownership needs clarification before README cleanup, coverage/tutorial polish or Glue/MSK examples become organization commitments. [akkadotnet-code-samples][akka-readme] credits and routes readers to Petabridge; its maintenance role is also pending. Existing inventory-change code does not become backlog merely because nearby comments say TODO.
 - **Historical repositories:** archived [localstack-nuget-badge-lambda][old-badge-readme] is superseded by BadgeSmith; archived [localstack-awscli-local][old-cli-readme] preserves the old CLI wrapper. Neither is scheduled for reactivation. Historical badge queries/Gist contracts require a new consumer need before any parity work is proposed.
 
@@ -71,6 +76,10 @@ Update this organization view when priorities, cross-product dependencies or evi
 [extensions-feed]: https://api.nuget.org/v3-flatcontainer/localstack.client.extensions/index.json
 [aspire-feed]: https://api.nuget.org/v3-flatcontainer/localstack.aspire.hosting/index.json
 [aspire-roadmap]: roadmap/aspire-hosting.md
+[aspire-adr]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/README.md
+[aspire-adr2]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0002-one-package-per-cloud.md
+[aspire-adr5]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0005-one-connection-style-per-workload.md
+[client83]: https://github.com/localstack-dotnet/localstack-dotnet-client/pull/83
 [badge-roadmap]: roadmap/badgesmith.md
 [demo-roadmap]: https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo/blob/master/README.md#roadmap
 [aspire-changelog]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/13.6.0/CHANGELOG.md

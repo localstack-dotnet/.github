@@ -1,260 +1,341 @@
 # Aspire Hosting roadmap
 
-Moved on 2026-11-05 from `dotnet-aspire-for-localstack/docs/ROADMAP.md` as groomed on the work-in-progress branch `feature/current-runtime-baseline` (`d0d723c`, authored 2026-10-17), which is newer than the copy on `master`. That branch's work was merged to `master` on 2026-11-14 (#38, #39, #40) and released in 13.6.0 on 2026-11-15. The [organization roadmap](../ROADMAP.md) owns cross-product priorities; this file owns Aspire Hosting's detailed workstreams. Links to research and plans are pinned to the public revision they were moved from; that evidence is now kept in the organization's private archive. Current behavior and rules live in the [Aspire Hosting repository](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack).
+Date: 2026-11-28. Re-planned in full for the 17.0 release after the owner approved the 17.0 composition design on 2026-11-28.
 
-Date: 2026-10-17; status updated 2026-11-15 after **13.6.0 was released** from `master` at `bb2e825` ([release](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/releases/tag/13.6.0), [NuGet](https://www.nuget.org/packages/LocalStack.Aspire.Hosting/13.6.0)). 13.6.0 is the last shallow release (owner ruling, 2026-11-14): this roadmap is re-planned in full before further work is selected.
+This file owns Aspire Hosting's status, backlog and open decisions. The [organization roadmap](../ROADMAP.md) owns cross-product priorities. Current behavior, configuration and rules live in the [Aspire Hosting repository](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack). Hard-to-reverse decisions live in its ADRs, and the words used here follow its glossary (both in review in [#56][pr56]: [ADRs][adr], [glossary][glossary]). Dated research, plans and experiments are in the organization's private archive and are cited here by date and title.
 
-## How To Use This Document
+Evidence for this re-plan (internal evidence, 2026-11-28):
+- "Aspire Hosting 17.0 composition design" (owner-approved 2026-11-28, sections 5, 7, 8, 8a and 10 hold the decisions);
+- "Aspire Hosting 17.0 release plan" (workstreams W1 to W9 and the Azure track; the composition design supersedes it where they differ);
+- "Aspire 17 experiments" (X1 to X19 and X14b);
+- "Architecture review", "Aspire 17 opportunity map", "AWS delta" and "Floci AWS parity and packaging";
+- "Floci visibility plan for the LocalStack .NET family" (marketing and search; owner decisions pending).
 
-This is the prioritized backlog and agreed delivery direction, not an implementation plan or authorization to change code, tests or CI. Open work needs focused design or missing acceptance evidence where stated. Status refers to implementation; **done does not mean published**. Release history belongs in [CHANGELOG.md](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/CHANGELOG.md), existing runtime/API rationale in [the hosting model](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/architecture/hosting-model.md), and SDK/tool defects and closing triggers in [Upstream Watch](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/upstream-watch.md).
+## How to use this document
 
-Evidence baseline: [the October research](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/2026-10-16-aspire-aws-evolution-research.md), observed 2026-10-16, plus owner decisions from the subsequent discussion. PR [#36](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/36) merged as `7ad7698`; its source tree matches researched `9bd2b67`. WS3A, the October dependency refresh and the MessagePack fix shipped in 13.6.0. Package versions come from `Directory.Packages.props`; image defaults come from `src/Aspire.Hosting.LocalStack/Container/LocalStackContainerImageTags.cs`. This groom did not repeat upstream discovery, refresh issue states or execute runtime acceptance. Decisions below supersede the research's unselected product recommendations, not its evidence or explicit unknowns.
+This is the backlog and the agreed direction, not an implementation plan. Status refers to implementation on the integration branch `release/17.0`. **Done does not mean published.** Release history belongs in the [changelog][changelog-17]. Package, framework and image values belong to the repository's manifests; this file does not copy them.
+
+🔜 Not started · 🔬 Design or evidence still needed · 🔨 In progress · ✅ Done on `release/17.0`
 
 ## Status
 
-🔜 Not implemented · 🔬 Focused design / evidence still needed · 🔨 In progress · ✅ Implemented / completed
+| ID | Workstream | Status | Next step |
+| --- | --- | --- | --- |
+| W1 | Foundation: Aspire 17, frameworks, tooling, CI, standards | 🔨 | Most items merged; package identity, analyzer policy and CodeQL remain |
+| W2 | Core shape (breaking) | 🔜 | First feature PR into `release/17.0`, together with W3 |
+| W3 | LocalStack.Client decoupling and connection styles | 🔜 | Lands with W2; depends on the Client's identical-value contract test |
+| RR | Route by reach and the identity sentinel | 🔜 | Lands with W3 ([ADR 0006][adr6]) |
+| W4 | Dashboard, commands and inventory | 🔬 | Command set narrowed by X1, X2, X3, X6 and X7; builder picks the final set |
+| W5 | Any-language AppHost: TypeScript, Go, CloudFormation export | 🔬 | Export shape proven in X5 and X18; starts after W2 |
+| W6 | Seed readiness (#26) | 🔜 | Starts after W2 |
+| W7 | Acceptance and runtime | 🔨 | Runs throughout; packed-package scenario and CDK asset scenario are open |
+| AZ | Azure package (`LocalStack for Azure`, #18) | 🔬 | X19 inconclusive; X20 and X21 not run |
+| FL | Floci backends for AWS and Azure | 🔬 | AWS image override passed 24 of 34 tests (X10); backend not started |
+| W8 | Discoverability | 🔬 | Waits on the marketing decisions and the package ID decision |
+| W9 | Upstream | 🔬 | Drafts only; filing needs owner approval |
 
-Delivery placement replaces the old blanket P0–P3 ordering. **First delivery** means the selected slices below, not every item in those workstreams. Maintenance and later candidates remain visible without becoming release prerequisites.
+## Release direction
 
-| WS | Title | Placement | Status | Evidence / next step |
-| --- | --- | --- | --- | --- |
-| WS0 | Analyzer modernization | Completed | ✅ | `80c9566`; policy follow-up retained in WS0.5 |
-| WS0.5 | Analyzer arbitration rebase | Maintenance backlog | 🔬 | Repository-specific policy review; not a first-delivery blocker |
-| WS1 | Package update | Completed + ongoing maintenance | ✅ | 2026-11-14 alignment, merged to master: Aspire 13.6.5 (fixes GHSA-f7vh-h5g3-7jrh and GHSA-4g86-54fm-h9h8, which made 13.6.4 fail restore), Aspire.Hosting.AWS 13.7.3, LocalStack.Client 3.0.0, SDK 10.0.404, AWSSDK 4.1, OpenTelemetry 1.21 and the latest analyzers; Microsoft.Extensions resilience/service discovery stay on 10.x with Aspire. The direct MessagePack floor is removed (Aspire.Hosting 13.6.5 brings 2.5.307). Versions are owned by the manifests. |
-| WS1.5 | CDK routing evidence and fix | Completed | ✅ | `8fd8c99`; released in `13.4.0` |
-| WS2 | Aspire/AWS modernization | Completed | ✅ | `9d60d80`; released in `13.4.0`; new opportunities routed below |
-| WS3A | AppHost API boundary + endpoint-conflict warning | Completed | ✅ | `7b078e5` included in #36; released in `13.6.0`; retain compatibility constraints |
-| WS3B | Resource-wiring correctness | First-delivery contract fixes; other shapes later | 🔜 | Architecture/surface research complete; focused regression/design work remains |
-| WS4 | Bugs & correctness | First-delivery contract fixes; other issues triaged | 🚧 | #24/#34 and the explicit-reference fixes are released in `13.6.0`; the activation parameter-name defect is fixed; #35 still needs behavioural evidence and, by owner ruling (2026-11-14), does not gate 13.6.0 |
-| WS5 | Test integrity | First-delivery shared runtime matrix + backlog | 🚧 | The shared suite runs on current and legacy; clean local pairs passed on 2026-11-06 and 2026-11-14, and the hosted trusted pair passes on master. Linux external Ctrl+C was verified on 2026-11-15. Native Windows and macOS pairs passed on 2026-11-15; 13.6.0 released. Open: the package-bound pair; the redirect-timeout cause is unknown |
-| WS6 | Refactoring / API quality | Only necessary changes in first delivery | 🔬 | No blanket callback/API rewrite; independent cleanup remains queued |
-| WS7 | LocalStack runtime and platform tracking | First delivery + routine maintenance | 🚧 | Current `2026.10.6` and legacy `4.14.0` are qualified locally and on GitHub-hosted runners (32/32 each, validated), and natively on Windows and macOS; shipped as the 13.6.0 defaults |
-| WS8 | Observability / UX features | Later candidates; HQ is distant vision | 🔜 | Preserve local-resource workbench, seed and diagnostic opportunities |
-| WS9 | Docs & internal-docs consolidation | Consolidation completed; docs follow delivery | ✅ | Migration/configuration/playground guidance accompanies its owning workstream |
-| WS10 | Aspire ecosystem integration | TS is the next new product capability | 🔬 | October research complete; first TS contract still needs design |
-| WS11 | Upstream reports | External follow-up / maintenance | 🔬 | SDK-tool draft and controlled source/model findings; no filing performed |
+- **17.0 is a full release.** Breaking changes are allowed. The 13.x line gets no servicing. Deprecated APIs are removed (done in W1). Every workstream below is in scope; nothing in this file is a "later" candidate unless it says so.
+- **Branches.** Each workstream lands as a pull request into `release/17.0` with a line-by-line review and its documentation in the same change. `master` stays on 13.6.0 until the owner merges the draft [#54][pr54].
+- **Previews.** Each push to `release/17.0` publishes `17.0.0-preview.N` to GitHub Packages. The same revision must first pass the build, the trusted current and legacy runtime pair, and the packed-consumer check.
+- **Stable bar: open decision** (see Open decisions). The release plan proposed: every workstream merged, the trusted pair green, and the packed-package runtime scenario passing. The owner has not approved it.
+- **Composition rules** are the accepted ADRs: an enabled cloud emulator routes its cloud ([0001][adr1]); one package per cloud ([0002][adr2]); one cloud emulator per cloud and no real-cloud hybrid ([0003][adr3]); adoption of typed Azure resources ([0004][adr4]); one connection style per workload ([0005][adr5]); route by reach and inspect every workload ([0006][adr6]); emulators are endpoint resources ([0007][adr7]). This roadmap tracks their implementation.
+- **Working principle:** no workaround and no shortcut; best practice, pragmatically. A workaround needs the four conditions in the repository's [deviation rules][deviations]: proven seam absence at the pinned source, an upstream issue or PR (W9), a contract test, and a removal condition in Upstream Watch.
+- **Order** (composition design, section 11): W2 and W3 on the AWS package first; then the Azure package and the Floci backends; then W4, W5 and W6 in parallel; W7 throughout; W8 and W9 near the end.
+- **Outward actions need the owner's approval:** issue comments and closes, upstream issues and PRs, aspire.dev, GitHub settings, publication.
 
-## Release Direction
+## Cross-repository dependency
 
-- Preserve backward compatibility through additive, opt-in evolution. Retained Client-shaped APIs are non-error `[Obsolete]` adapters until the next major, as recorded in the 13.6.0 changelog.
-- The integration targets the **selected LocalStack container**, not a Community/Hobby/Pro product tier. Paid-token users and custom registry/image/tag selection remain valid. The old Community default was a zero-setup convenience, not a support boundary. Vendor entitlements and AWS emulation fidelity are not package guarantees; correct reference, endpoint, region, credential and startup adaptation are package responsibilities.
-- **Release gate (owner rulings, 2026-11-06 and 2026-11-14) — met; 13.6.0 released 2026-11-15:** no release until the first delivery is done: the selected first-delivery slices of WS3B, WS4, WS5 and WS7, plus WS1 maintenance. #35 does not gate it (owner ruling, 2026-11-14). WS10's TS AppHost is the next capability after that release and does not gate it; distant-vision and later-candidate items do not gate it either. Every dependency must be at its latest version and aligned with Aspire. Working principle: no workaround, no shortcut; best practice, pragmatically.
-- **First delivery — reliable current-runtime baseline:** a fixed qualified current default, secure activation/onboarding, explicit tested legacy selection, generic image overrides, shared tests and direct contract fixes shipped in 13.6.0. Missing activation must not downgrade or switch to AWS. Native Windows/macOS pairs and the final review of 13.4.0..master completed before the release. The October redirect timeout has not recurred, and its cause is unknown.
-- **Common acceptance:** run the same shared behavior/integration suite against current and legacy configurations, including the legacy selection path. Both must pass before release; missing-token/not-executed checks are not success. Secret-free fork PR checks and trusted authenticated CI need distinct handling. The owner-suggested `localstack-dotnet-client` fixture/shared-scenario pattern is now inspected in the linked design; adapt the principle to TUnit/Aspire rather than copying its old framework/images. No runtime test was executed by that structural read.
-- The matrix means separate current/legacy runs, not a new same-AppHost modern+legacy or selective LocalStack/real-AWS hybrid feature. It does not excuse existing multiple-resource failures such as #34. Legacy preserves tested existing flows, not automatic parity for every future feature or a vendor security-backport guarantee.
-- **Next new product capability — TS AppHost:** follows the baseline delivery, with unchanged C#/Client/null/health semantics. Its first authoring/provisioning scope is not yet selected. Other product opportunities remain candidates; no dates or version numbers are assigned to them.
-- **Not a backlog-wide cleanup release:** include contract-breaking correctness work even when current playgrounds do not exercise it; require a failing regression or concrete reproducer before fixing. Classify bugs versus support extensions by the published contract, not by issue labels. General refactors, analyzer arbitration, new native SDK conveniences and HQ are not automatic first-delivery prerequisites.
-- **Playground vision (owner intent, not a delivery gate):** as roadmap work is selected, look for useful ways to advance the playground applications alongside it: meaningful end-to-end journeys, developer UX and visible demonstrations of supported capabilities. Evaluate opportunities rather than requiring a new sample for every feature. No playground scope or implementation is selected by this note.
+- **A LocalStack.Client contract test for the identical-value case is a prerequisite of Hosting 17.0.** On the LocalStack.Client connection style, Hosting 17.0 also sets the standard AWS endpoint and region settings to the same emulator and region as the `LocalStack__*` settings, so plain AWS SDK code in a .NET project reaches the emulator instead of the real cloud ([ADR 0005][adr5]). The published Client 3.0.0 already routes and signs correctly in that case: 12 of 12 passed across LocalStack 4.14.0, the authenticated current runtime and Floci 2.5.0, on both Client factories (measured 2026-11-28). The Client repository is adding a contract test that pins this behavior on every AWS backend. No new Client release is needed for Hosting 17.0.
+- **Not gating Hosting 17.0:** [localstack-dotnet-client#27][client27] (precedence when the `LocalStack__*` and standard AWS values conflict) and [localstack-dotnet-client#50][client50] (presigned S3 URLs point at real AWS in proxy mode) are Client workstream items. Hosting's own settings never produce conflicting values.
+- **Client Trusted Publishing policy** (carried from the 13.6.0 release review, agreed 2026-11-15): the Client's NuGet policy has scope All and glob `*`, so a token from its workflow can push, unlist or stage every LocalStack .NET package, this one included. Narrow it to push-only and the Client's own package IDs. Open.
+- Other open Client work, including the follow-ups from [localstack-dotnet-client#83][client83], is kept in the [organization roadmap](../ROADMAP.md#client-3x-candidates).
 
-## Completed Work
+## Workstreams
 
-- **WS0:** analyzer configuration modernization landed in `80c9566`. That completed pass is separate from the arbitration rebase below.
-- **WS1:** the foundation update and October refresh (`b62ec39`) are implemented; `1609129` aligned the package version with Aspire's major.minor. `9bd2b67` added the patched MessagePack dependency floor and merged in #36. Recheck direct-parent fixes when maintaining that floor; do not silently remove it or introduce general transitive pinning. Refresh exact upstream source against manifests when future compatibility work needs it; the upgrade itself is not unfinished.
-- **WS1.5:** CDK asset-upload STS/S3 routing landed in `8fd8c99`, closing #29/#30. The reason for the SDK-hook approach is in [the hosting model](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/architecture/hosting-model.md#the-cdk-asset-uploader-is-redirected-through-aws-sdk-hooks-not-process-environment).
-- **WS2:** DynamoDB Streams helper wiring, the asynchronous QR flow, and playground frontends shipped in `13.4.0`. Existing runtime evidence is tied to the tested image. The original AWS 9.3→13.x discovery tasks are historical, not pending work. The October full AWS surface inventory found no new polling family in its interval; changed contracts and useful compositions remain real candidates. Complementary AgentCore and artifact-only publish/build reuse are retained below without a native deployment-parity commitment.
-- **WS3A:** package-owned hosting options, canonical configuration, compatibility overloads, immutable hosting state and the read-only endpoint-conflict warning are merged via #36 and released in `13.6.0`. That changelog owns the API inventory; [the hosting model](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/architecture/hosting-model.md) owns overload constraints and warning-ordering limits. `LocalStack.Client` remains a runtime dependency; Client-shaped workload env is preserved. No general native-endpoint emission feature was added. DynamoDB Local remains deliberately rejected by enabled global `UseLocalStack()`.
-- **WS9:** `internal-docs/` consolidation (`3f04f4f`), consumer-doc correction (`055696e`) and agent/architecture consolidation (`a443aba`, `c70d16f`) are completed. `828fad7` retired the duplicate known-notes file. Test risks live in WS5, architecture rationale in the hosting model, upstream SDK/tool defects in Upstream Watch, and dated primary-source research in the October report. No duplicate known-issues document is needed.
+### W1 — Foundation
 
-## Open Workstreams
+Done on `release/17.0`:
+- Aspire 17.0.0 and Aspire.Hosting.AWS 13.7.4; playgrounds and tests on `AddDotnetProject` and the SDK AppHost (the Lambda `ProjectResource` exception stays).
+- The twelve deprecated LocalStack.Client-shaped members removed, with migration notes in the changelog; the 13.x "no servicing" statement.
+- .NET 11 SDK, C# 15 and `net10.0;net11.0` targets ([#52][pr52]). This closes the old .NET 8/9 end-of-support decision.
+- Positional `null` calls to `AddLocalStack` compile again (the old CS0121 item). W2 replaces the overload set with one entry method, which removes the ambiguity for good.
+- Versioned, trusted preview builds and gated publication on integration pushes ([#50][pr50], [#51][pr51]).
+- Tooling standardization ([#55][pr55]): target frameworks read from MSBuild instead of copied; a tool manifest for the Aspire CLI and Slopwatch; one composite action for runner setup; the CDK CLI pinned with a template gate; preview versions from the project's evaluated version; `master` and `release/**` as the only push and PR base patterns; DCP session-directory ownership respected in test cleanup.
+- Engineering standards ([#53][pr53]): coding style, testing style, quality gates, slop review, workflow; Slopwatch is a mandatory gate.
 
-### WS0.5 — Analyzer Arbitration Rebase · Maintenance Backlog
+Remaining:
+- **Package identity.** CI supplies `PackageId=LocalStack.Aspire.Hosting` in two workflows, and the consumer check repeats it as a constant; the project file does not own it. Move ownership into the project file. The final ID depends on the package ID decision.
+- **Analyzer arbitration review** (old WS0.5). Derive a policy for this repository's analyzers: shipped defaults, overrides with reasons and removal triggers, scoped test exceptions. The analyzers are already installed; this is a policy review, not a missing-package task.
+- **CodeQL quality.** A July run reported low call-target coverage under `build-mode: none`. Re-check before proposing a change.
+- **ADRs and glossary** ([#56][pr56]) in review. After merge, the repository's references to the old workstream IDs (WS6 in the hosting model and Upstream Watch, WS11 in the workflow) move to W2 and W9.
+- Routine dependency maintenance continues under the repository's dependency rules.
 
-Research the arbitration model in [`Blind-Striker/opencode-sdk-dotnet`](https://github.com/Blind-Striker/opencode-sdk-dotnet), especially its `docs/engineering/quality-gates.md` and `.editorconfig`, then derive a policy for this repository rather than copying it. Candidate direction: shipped defaults for default-on rules, deliberate overrides with reasons and removal triggers, scoped test exceptions, and compilation-wide configuration where disabling an analyzer rather than only its diagnostics is justified by measurement.
+### W2 — Core shape (breaking)
 
-**Baseline correction:** Meziantou, BannedApiAnalyzers, VisualStudio.Threading, and NSubstitute analyzers are already installed through the root/test build props; their versions live in `Directory.Packages.props`. `BannedSymbols.txt` already bans `DateTime.Now` and related local-time APIs. This is a policy review, not a missing-package task. Evaluate whether the AWS SDK's mutually exclusive endpoint/region setters warrant additional bans without preventing legitimate configuration paths.
+- **Entry method.** `Add…` declares the emulator and its presence is the routing decision; `UseLocalStack` is removed ([ADR 0001][adr1]). One entry method per backend, with one `Action<TOptions>` and no overloads, exported to the polyglot type system with a DTO options record. The method never returns null; the disabled state is `IsEnabled` on the resource.
+- **Enable switch.** One configuration key per emulator kind. When disabled: no container, no routing, the real cloud for that cloud's resources, one startup log line. The legacy `LocalStack:*` section, `UseSsl` and `UseLegacyPorts` are removed. An explicit region beats `IAWSSDKConfig`; a session token becomes optional.
+- **Concrete return types.** `IResourceBuilder<LocalStackResource>` and the matching types for the other backends; `ILocalStackResource` is deleted. Emulator resources stop implementing `IResourceWithConnectionString` and expose endpoints; `WithReference(emulator)` stays as the container routing signal and dashboard edge (#12, [ADR 0007][adr7]). The builder records how polyglot AppHosts read the URL and region without a connection string.
+- **Container options.** The `LocalStackContainerOptions` mirror properties are removed in favour of Aspire's own APIs: lifetime, volumes, bind mounts, image, pull policy, environment. This closes the old container-options immutability question and the container-capability exposure question.
+- **Vendor-specific fluent methods** stay: `WithAuthToken`, `WithLegacyRuntime`, `WithEagerServices(params string[])`, `WithDockerSocket`, `WithLogLevel`. Service names become strings with a `LocalStackServices` constants class; the `AwsService` enum goes. The eager-service error stops saying a service is unsupported by LocalStack when only a Client name mapping is missing.
+- **Activation.** The token is always a secret `ParameterResource`; the callback-regeneration guard is deleted. A backend that needs a token and has none stops the AppHost before start and names three ways out: configure the token, `WithLegacyRuntime()`, or the Floci backend. No silent fallback to another image.
+- **Registration.** Each entry method calls an idempotent bridge registration that subscribes once to the builder-phase `BeforeStartEvent`. Call order in the AppHost stops mattering (X17).
+- **Composition guard** runs first in that subscription and rejects forbidden combinations before DCP starts ([ADR 0003][adr3]): two emulators for one cloud (including another package's emulator resource for that cloud), an AWS emulator with DynamoDB Local, and a resource bound to the other cloud's emulator.
+- **Deferred wiring** registered once at construction time, so dashboard restarts do not duplicate it. Callback precedence is set deliberately (old WS6 environment-callback timing).
+- **Endpoint views.** `LOCALSTACK_HOST` and every injected URL come from the consumer's network view (#24).
+- **CDK bootstrap** inserted before the first AWS resource and named per emulator, tested in both registration orders (X17). Replaces the Remove/Insert ordering.
+- **`DOCKER_HOST`** only with the Docker socket (#35).
+- **Reflection on AWS internal types** stays under the workaround conditions: a typed internal-type table, `ConstantsTests` as its contract test, removal through W9.
+- **Publish mode.** Emulator resources are excluded from publish output; adoption, the guard and wiring run in run mode only. A published AppHost describes the real clouds.
+- **Migration.** Each breaking PR adds its before/after example to the 13.x-to-17.0 upgrade guide, linked from the changelog's `Removed` section and the release notes. No analyzer or code fix.
 
-`c86e4fb` already removed the dead `CA1801` entry and corrected the suppression heading. Enumeration still needs review, but that removed entry is historical evidence, not a current defect. Overrides can also become stale; validate them against diagnostics that actually fire, using known-live controls and distinguishing no measurement from a measured absence.
+### W3 — LocalStack.Client decoupling and connection styles
 
-Keep analyzer policy for this repository's build distinct from public API compiler compatibility: net8.0 consumers can still use a C# 12 compiler, which constrains the overload contract documented in the hosting model. Implementation of this rebase is outside the current documentation groom.
+- **Remove the `LocalStack.Client` package reference** ([ADR 0005][adr5]). The nine `LocalStack__*` setting names become internal constants, so apps that use the Client keep working without the hosting package pulling it in. This closes the old parked item about exposing Client session helpers.
+- **Native CloudFormation client** (`ServiceURL` plus `AuthenticationRegion`). X4 showed the AWS provisioner replaces snapshot URLs and its console-link guard reacts to the Client proxy's AWS-shaped endpoint. The native client removes the real-AWS console links, which was the owner-reported navigation defect.
+- **Connection styles, one per workload.** LocalStack.Client style (`LocalStack__*`, plus the standard AWS endpoint and region settings with identical values) or AWS SDK style (`AWS_ENDPOINT_URL` in the workload's network view, region, credentials, and `LocalStack__UseLocalStack=false`), or contained. Defaults: .NET projects get the LocalStack.Client style on every AWS backend; every other workload gets the AWS SDK style. A global override and a per-workload `WithAwsConnectionStyle(AwsSdk | LocalStackClient | None)` exist. `None` means contained, never the real cloud.
+- **One code path per resource kind:** CloudFormation template, CDK stack, imported stack, SQS event source, DynamoDB Streams event source, workload reference, and later kinds such as the run-mode `-local` CDK stack from `aws/integrations-on-dotnet-aspire-for-aws` PR #246. This absorbs the old helper-dispatch duplication item and the import, individual-output and construct-reference questions (O02, O03). Output-only and construct discovery stay separate questions inside this item.
+- The endpoint-conflict warning detects only user-added keys of the other style. `AWS_ENDPOINT_URL_BEDROCK_AGENTCORE` is exempt (O09).
+- **DynamoDB Streams account endpoints** on the LocalStack.Client style: X9 passed for routing and signing on both runtimes; keep `AWS_ACCOUNT_ID_ENDPOINT_MODE=disabled` as the fallback if a later SDK changes that.
+- **Docs** for the AWS SDK style: the `AWSSDK.Core` floor, S3 path-style, profile shadowing, and proxy-routed API calls versus browser-facing or presigned URLs (old inbox item; Client #50).
+- Both styles are tested on both AWS backends for .NET, container and JavaScript workloads, each with a competing ambient identity.
 
-### WS3B — Resource-wiring Correctness · Selected Baseline Fixes / Later Extensions
+### RR — Route by reach and the identity sentinel
 
-The [architecture/reference-shape map](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/2026-10-16-aspire-aws-evolution-research.md#2-actual-lifecycle-dataflow-and-adapter-interfaces) and full AWS-family fit are now available. Do not restart the broad investigation. **The first-delivery criterion is correcting an existing promised contract, not supporting only today's samples or rewriting every dispatch path.** Solutions still need focused design and regression evidence.
+[ADR 0006][adr6]. One `BeforeStartEvent` sweep, run mode only, in this order:
+1. AWS local tools by type: the Lambda emulator and the API Gateway emulator get credential settings and no `AWS_ENDPOINT_URL*`, because their bundled SDK mis-signs custom-endpoint requests. The two event-source pollers keep their connection styles.
+2. Every host process (project, executable, language app resource) gets its connection style without a reference. No `WaitFor` and no graph edge are added.
+3. A container gets a connection style only on a signal: a reference to an AWS resource, to the SDK configuration, or to the emulator. Containers that Aspire builds from a Dockerfile count as application code and need no signal (lead's call; the owner may override).
+4. Every environment-capable resource gets the read-only identity sentinel, registered last. It fails that resource's start when a container without a connection style carries credentials, a profile or a credentials mount, when any workload has an `AWS_ENDPOINT_URL*` on a real AWS host, or when user-set credentials on a routed workload differ from its connection style.
 
-- **Bare explicit references — released in 13.6.0:** a focused regression reproduced zero Client keys; the callback now emits all nine for explicitly referenced environment/wait destinations without requiring a CF relationship, preserving source identity, stock connection strings and waits. Shared runtime acceptance includes a real Client request from a bare workload.
-- **Imports, individual outputs and construct references:** the explicit imported-stack client-dispatch defect is corrected and exercised with an exact output and DescribeStacks-only recorder; no second provisioner was added. Output-only/construct discovery and automatic attachment remain separate later-shape questions. Keep manual official client assignment and whole-parent composition as alternatives, not evidence of broader automatic support.
-- **Target-aware helper attachment:** source/model evidence confirms type-name dispatch adds local env without checking retained backend intent. Actual eventual QueueUrl destination remains unmeasured. Preserve the current global opt-in meaning; intent recovery/opt-out/selective routing is a separate compatibility/design question, not an assumed hybrid promise.
-- **App-like resource coverage:** Project/Executable-derived apps can qualify; automatic Container/custom-shape discovery and later registrations differ from explicit qualifying references. Retain the capability-based wiring/order investigation, but distinguish contract repair from new automatic coverage. Native SDK configuration is separate from author/workload language and Client env.
-- **Ownership and lifecycle:** retain selected-backend identity, pre-marked/repeated-CDK bootstrap waits, late registration, callback precedence and global asset-hook isolation questions. Source-only permutations are not reproduced runtime failures. Do not move callbacks or broaden private-type dispatch merely to tidy code; coordinate necessary fixes with WS4/WS6.
+On a routed workload the package owns the identity settings: it removes inherited profile selections, sets the region and `AWS_EC2_METADATA_DISABLED=true`, and keeps service-specific endpoints on non-AWS hosts. This carries the old no-SSO-surprise item (O06) and the app-like resource coverage question from WS3B. Azure applies the same rule (see AZ). Tests: 8 positive and 8 negative scenarios from the composition-API advisor memo (internal evidence, 2026-11-28), with a competing ambient identity, on both vendors.
 
-### WS4 — Bugs & Correctness · Baseline Contract Failures / Focused Triage
+### W4 — Dashboard, commands and inventory
 
-- **#24 — host/internal-port mismatch:** the managed-consumer regression reproduced host-side localhost/port leakage. Deferred Host/Port expressions now preserve consumer context. Real host Client requests, Client-shaped requests from an Aspire-managed container and controlled wrong-target failures pass both profiles. Since #39 the container consumer is a digest-pinned curl image sending the Client's proxied, signed request; LocalStack.Client itself no longer runs inside a container. CF/health/assets keep AppHost-side URIs. Docker-socket-spawned/native Lambda reachability and advertised-host behavior are not globally rewritten or certified; do not close that broader topology scope from these checks.
-- **#34 — health-check names — released in 13.6.0:** permanent real-DI regression reproduced the duplicate key. Registration and attachment now use resource-qualified literal keys; exact-URI controls prove one resource's failed probe cannot be replaced by another's success. Existing lazy/eager predicates are preserved. This does not certify multi-backend CDK isolation.
-- **#35 — Docker socket configuration:** unconditional `DOCKER_HOST` with opt-in/default-off socket mount is source-confirmed; startup failure is not. Preserve the issue and obtain relevant behavioral evidence before changing the variable/default or merely documenting it. Environment configuration is not socket access; native runtime/security implications belong with WS7.
-- SDK/tool signing restrictions are external closing-trigger work in [Upstream Watch](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/upstream-watch.md), not reasons to weaken these regressions or silently change regions.
+The old "LocalStack HQ" vision, made concrete for 17.0: resources running inside the emulator become visible in the dashboard, the CLI and agent tools.
 
-### WS5 — Test Integrity · Shared Runtime Matrix First
+- **Identity:** a type label with the backend and image tag, an icon, and a backend panel (edition, version, activation, connection style, URLs per network, requested versus running services). This carries O11.
+- **Commands** visible in the dashboard, the CLI and MCP. Destructive commands are UI-only and need confirmation. Evidence so far:
+  - health and info: `/_localstack/info` returned the same nine keys on both runtimes (X2);
+  - list resources: Cloud Control works on the current runtime and returns 501 on legacy (X1), so the inventory needs a service-native fallback or an explicit "unavailable" state, and reports empty, unavailable and failed separately;
+  - SQS peek works without consuming messages, but `MaxNumberOfMessages` does not bound the result (X2), so the command must bound it itself;
+  - restart one service: **dropped** unless a scoped route is found; the tested route reset every service (X2);
+  - CloudFormation stack events and resources, SQS purge and send, Lambda invoke with JSON and a log tail, file upload, EventBridge put, SNS publish, and a UI-only diagnostics bundle: not yet tested.
+- **Child resources per service:** predeclared and initially hidden by snapshot, shown when they have content. X7 proved this works; `WithHidden()` does not, because it hides permanently.
+- **Links:** a "Manage" link to the LocalStack Resource Browser is inconclusive; anonymous deep links led to sign-in (X3). Stack links follow from W3's native client.
+- **Agents:** `ExcludeFromMcp` on helper resources (old helper-visibility item). The vendor's MCP server speaks stdio only, so `WithMcpServer` cannot expose it over HTTP (X6); an HTTP bridge would be new, untested work.
+- Optional: an "AWS shell" terminal behind an option (experimental Aspire API). A Mermaid resource graph in the docs.
 
-- **Common multi-image suite — baseline:** parameterize the same meaningful behavior/integration tests across the verified current default and explicit legacy path. The C# command now invokes the full project, including the six configuration/manifest cases omitted by the former common-only runner. Native legacy execution passed30/30 on Linux with reporting enabled and config reload left unchanged. This verifies that joint configuration, not the independent necessity of class isolation; current is now qualified as well; native Windows/macOS qualification remains pending. Keep the independent image oracle and the same-scenario gate.
-- **Owned integration scratch storage / tooling correction — partial:** Python tooling and its wrappers have been replaced by a thin C# entry point, a testable tools library and native TUnit session hooks. Linux success, startup-failure and platform-timeout probes left no wrapper directories. External Ctrl+C was verified on Linux on 2026-11-15. SIGINT sent to the whole foreground process group stops the run within a second, with exit code 130 and a `cancelled` record. No test process, DCP or container remains, and the incomplete scratch is kept and reported. An empty session network created at the moment of cancellation is removed by the next Aspire start. The earlier probe that never reached the managed handler ran the command as a background job of a non-interactive shell, which starts it with SIGINT ignored; that was a probe defect. Native Windows/macOS cancellation remains unverified. The upstream cause and closing trigger live in [Upstream Watch](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/upstream-watch.md#live-aws-lambda-wrapper-projects-accumulate-in-the-system-temp-directory).
-- **Redirect timeout, open, cause unknown:** an October full run had current at 23/24, with the analytics redirect request hitting its unchanged 90-second HTTP timeout. On 2026-11-06 two clean-source local pairs passed: `2026.10.0`/`4.14.0` at 30/30 each, then `2026.10.6`/`4.14.0` at 32/32 each, both accepted by `validate-runtime`. That does not explain the earlier failure. Keep the records. Do not raise timeouts or add retries. A recurrence needs gateway/Redirector logs from a scrubbed artifact sink.
-- **Latest verification (2026-11-15, `master` at `1e0af1e`):**
-  - Hosted CI on master: 378 unit cases pass on each of net8/net9/net10 on Linux, Windows and macOS runners.
-  - The trusted pair passes: current `2026.10.6` 32/32 and legacy `4.14.0` 32/32, accepted by `validate-runtime`, on `d2f61b1` and `1e0af1e`.
-  - The Continuous Deployment job's `verify-consumer` check passes, and the job pushes the CI package to GitHub Packages.
-  - Locally on Linux, a clean pair at `a9c7e59` (#39's content) was accepted, and external Ctrl+C was verified.
-  - Reviews: the 2026-11-06 two-family review (GPT Sol + Claude) of the branch stands. Later changes were reviewed one at a time: the publish gate, the 30-minute step limit, and the probe removal (#39, Grok, findings addressed).
-  - Not run: native Windows/macOS runtime runs. The first Windows attempt on 2026-11-15 never ran, because other projects held the shared gate lock for the whole 45-minute window.
-  - Final review of 13.4.0..master (2026-11-15, GPT Sol and Grok, each finding verified by hand). Three Low regressions against 13.4.0 are fixed in #42: an externally implemented `ILocalStackResource` threw, the deprecated constructor's `Options` dropped host and port, and the conflict warning never saw the package's own `LocalStack__UseLocalStack`. The CS0121 finding is in WS6. Release prep (#45) removed the remaining "unreleased" wording.
-- **Native Windows and macOS pairs (2026-11-15), each 32/32 per runtime and accepted by `validate-runtime`:**
-  - Windows (kaer-morhen) at `1e0af1e`: legacy `d78f5949-dfb9-45a3-b78c-0014cf5a1b90`, current `f82f16a3-4f17-45de-91d4-97aa8340057c`.
-  - macOS, owner's desktop session, at `c4e1785`: legacy `c8f7e5a4-bcb4-4531-87fc-2a57d551b60e`, current `e8b658b8-f6bc-4b74-9ca6-f821d520afc5`.
-  - macOS over SSH with the login keychain locked, at `977f59e`: legacy `11e8eaac-d6ad-49f0-a7c0-a034eb555c0a`, current `85fadc29-8688-4fe9-8ba4-dc9882f83b59`. This proves a macOS run needs no desktop session or keychain prompt.
-  - Linux, local, at `dccd5d1`: current `276a5634-046a-4732-921f-4c00e7df162e`, legacy `3ce4ce49-c1ae-4b48-ac85-a4a16990b81f`.
-  - macOS needed two fixes first. #43: the test platform's IPC pipes are Unix sockets limited to 103 bytes, so the runner gives them a short private temp directory (`TESTINGPLATFORM_PIPE_DIRECTORY`). #44: Aspire 13.6.5 reads the developer certificate from the login keychain, which an SSH session cannot unlock, so the integration tests opt out of the developer certificate.
-  - Native Windows/macOS external cancellation remains unverified; one macOS Ctrl+C during the build stage cancelled cleanly.
-- **13.6.0 release (2026-11-15):** #45 prepared the release; the master trusted pair passed on its merge `6dc0a12`. The first publish failed at the push: the stored `NUGET_API_KEY` had expired. #46 moved the NuGet.org push to Trusted Publishing (`NuGet/login@v1`, OIDC, `user: localstack-dotnet`), as `localstack-dotnet-client` does; the old secret is deleted. The publish run 43754890907 at `bb2e825` passed the trusted pair, `verify-consumer` and the push. The `13.6.0` tag and GitHub Release point at `bb2e825`.
-- **Runtime pair not bound to the published package — open, does not gate 13.6.0 (proposed 2026-11-15):** the trusted pair runs the integration suite against the source projects. `verify-consumer` checks the packed package, but it starts no service. A regression that only the packed package has, for example a missing embedded CDK template, could pass both. Run at least one scenario against the packed `.nupkg` for the same SHA.
-- **Release/CI evidence — baseline:** merged to master and validated on GitHub: every push to master runs the trusted pair, and publication requires it.
-  - The trusted pair is a reusable workflow running in the `localstack-current` environment. The owner creates that environment with a required reviewer and the `LOCALSTACK_CI_AUTH_TOKEN` environment secret.
-  - Every publication path, CI deployment and the manual `publish-nuget.yml` alike, needs the passing pair and `verify-consumer` for the same SHA.
-  - Evidence is execution-bound (`schema_version` 2: `execution_id` plus SHA-256 of the TRX and receipts), and report publication fails closed on any token residue.
-  - NuGet.org publication uses Trusted Publishing. The policy is owned by LocalStack.NET, bound to this repository and `publish-nuget.yml`, and limited to `LocalStack.Aspire.Hosting`.
-  - **Open, cross-product:** the `localstack-dotnet-client` policy has scope All and glob `*`, so a token from that workflow can push, unlist or stage every LocalStack.NET package, this one included. Narrow it to push-only and its own package IDs (agreed 2026-11-15; for the roadmap re-plan).
-- **Callback coverage:** direct CDK, DynamoDB Streams, SQS, bare workload, whole-template and imported-stack dispatch now have behavior controls. Retain further `LOCALSTACK_HOST`/ordering/global-hook coverage as selected work; configurator and runtime-request checks are separate evidence strengths.
-- **Fixed waits — implemented:** the three blind analytics sleeps are replaced by bounded AWS-outcome polling, retaining exact counts, event values and PNG assertions. The QR path's bounded status polling remains. This is not claimed as a fix for the separate intermittent redirect HTTP timeout.
-- **Reflected-type guards:** `ConstantsTests` already checks existence and expected interfaces/base types for all three AWS internal types. Keep these guards aligned with dependency updates; do not recreate them. Behavior-level dispatch coverage and any shared helper abstraction remain separate work (WS3B/WS6).
-- **App-like/reference tests:** retain C#/JavaScript/Node/Vite/Python/container/Dockerfile coverage after WS3B defines each contract. Include bare/whole/import/output/construct and null/disabled controls where selected; no automatic support expansion by test naming.
-- **Assertion strength and fixture isolation:** preserve exact Client/Streams env values and actual PNG/analytics outcomes; several facade/configurator tests assert only annotation/object presence. Add focused behavior protection rather than recreating all tests. Retain slow-test grouping, hardcoded region assumptions, shared data and global-hook cleanup/concurrency review beyond the existing non-parallel group.
-- **Bootstrap/error/assets acceptance:** extraction/hash/thread tests are not official freshness, multiprocess, actual CF property or custom FILE/ZIP upload proof. Keep real byte/ZIP/readback and error/cancellation/security acceptance as selected work; current samples do not exercise custom assets. The failed research graph fixture executed no assertions and is not a passing regression.
-- **Consumer-test guidance:** retain allocated endpoints/readiness/SDK outcomes, persistent-lifetime and isolated parallel-AppHost investigation; add published/local-packed, CPM/file-based and oldest compiler/binary acceptance where selected. Later TS generated-language validation is WS10. Opt-in testing-dashboard APIs are available, but actual fixture MCP discovery remains unmeasured; do not reassert universal in-process invisibility.
-- **Historical SQS failure note — unverified:** the old backlog mentioned failing emulator tests without a current reproducer. The tests remain active; this groom did not execute them. Require a failing run before classifying the behavior as a LocalStack limitation or proposing a skip.
+### W5 — Any-language AppHost
 
-The annotation-collection startup race is closed in [Upstream Watch](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/upstream-watch.md#closed-aspire-annotation-collection-race-on-linux-ci); it is not a pending test fix. The separate callback-registration design item remains in WS6.
+- **TypeScript is supported. Go is labelled preview.** One managed export serves both (X5). The four entry methods return a usable non-null handle with `isEnabled` in both languages (X18, 24 of 24).
+- ATS export with one DTO per entry method, and `IResourceWithCustomWithReference` so the core `withReference` works.
+- **CloudFormation-template export** for TypeScript and Go AppHosts, which the AWS package does not export (owner decision D2 of the release plan). Scoped to templates; it may diverge if AWS adds its own.
+- `EnableAspireIntegrationAnalyzers`, and a CI contract test on `aspire sdk export --language typescript|go`. X5 found that `aspire sdk export --package` needs `PackageName@Version`, not a project path.
+- Generated-language acceptance: export, load, type-check, start, and enabled, disabled and reference journeys, plus existing C# consumers.
 
-### WS6 — Refactoring / API Quality · Necessary Changes Only in Baseline
+### W6 — Seed readiness
 
-- First-delivery fixes may require focused changes here; independent cleanup remains queued. Preserve C# 12-compatible overloads, non-error legacy adapters, Client-shaped workload env, immutable resolved-state semantics and null/disabled behavior. A newer method name is not a modernization requirement.
-- **Container options immutability:** decide whether init-only/record options can coexist with the mutation-based `configureContainer` contract.
-- **CDK bootstrap ordering:** `UseLocalStack()` still uses resource Remove/Insert. Evaluate eventing-based ordering rather than assuming a particular hook replaces it correctly.
-- **Environment callback timing:** consider registering deferred environment callbacks at model construction, keeping only non-annotation side effects in the connection-string event. Preserve or deliberately redesign precedence: the current late registration makes these callbacks run last. See [the hosting model](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/architecture/hosting-model.md#wiring-is-deferred-to-the-connection-string-callback).
-- **Helper dispatch duplication:** evaluate a small internal abstraction for SQS/DynamoDB Streams type names, environment emission, and reference/wait attachment across both dispatch chains. Coordinate with WS3B.
-- **Helper visibility:** evaluate hiding implementation-detail resources in coordination with WS8; visibility is distinct from wiring correctness.
-- **Health checks:** keep lazy/eager service-aware meaning. Research shows standard HTTP/probes are not drop-in equivalents (status/body/timeout/cancellation/aggregation differ); resource-qualified registration and public custom-check composition can still help. Naming correction belongs to WS4; a larger replacement is not selected.
-- **Client warning noise / no-SSO experience:** retain investigation of `"Failed to connect to AWS using AWS SDK config..."`. Configured/default SDK validation, assigned CF clients and separate asset clients are different paths; per-config validation=false is not global no-egress. Prefer truthful safe diagnostics and a proven fix over suppression or process-wide AWS-env mutation.
-- **`AddLocalStack` positional `null` ambiguity — next version (owner ruling, 2026-11-15: "şimdilik A OK ama bir sonraki versiyonda gerekirse breaking changes ile çözelim"):** `AddLocalStack("x", null, null, container => ...)` and `AddLocalStack("x", null, null, null)` compiled against 13.4.0 and report CS0121 in 13.6.0. 13.6.0 ships with a changelog migration note (use named arguments). The next version resolves it, with a breaking change if needed. The tie is structural: a typeless `null` fits every parameter of the released all-optional overload and of the new four-argument overload, so only removing or renaming one of them fixes it. `OverloadResolutionPriority` does not help C# 12 consumers. See [the hosting model](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/architecture/hosting-model.md#why-the-public-overload-set-has-the-shape-it-does).
-- **Eager-service error wording:** a missing LocalStack.Client CLI-name mapping currently reports that the service is unsupported by LocalStack. Correct the diagnostic when that work is approved.
-- **Package identity:** published builds supply `PackageId=LocalStack.Aspire.Hosting` in CI, but the project file does not own that ID. Align local pack and published identity; any project/CI change needs approval.
-- **Container capability exposure:** concrete LocalStackResource has container/file/volume/pull capabilities hidden by normal interface-return generic constraints. Evaluate additive bridges when a selected journey needs them; do not break the public return type or duplicate already-working generic secret/Ready APIs.
-- **CDK global ownership:** preserve the rationale for the current SDK hooks, while tracking process-global credentials/pipeline scope, overlap, cleanup and replaced-client disposal limits. Restore-on-stop can clobber another host; no cheap generic external-service replacement or new hybrid guarantee is assumed.
-- **Parked:** exposing Client session/configuration helpers publicly has no established hosting-API requirement. Revisit only with a concrete consumer case.
+#26 and O04. Replaces the `resource.Options` route that 17.0 removes.
+- Init hooks through Aspire's `WithContainerFiles` and `WithBindMount` into the emulator's ready hook directory. Health requires every init script to succeed; a completed init stage can contain failed scripts.
+- `WithSeed(...)` as a child resource with a ready client configuration. Dependents `WaitFor` it. No emulator → CloudFormation → emulator wait cycle.
+- #26 asks for an SES v1 email identity without a Pro license. Creating it through the SES v1 API is a LocalStack licensing matter, not a package defect. The package's answer is the init-hook and seed path plus an explanation.
 
-### WS7 — LocalStack Runtime and Platform Tracking · First Delivery + Maintenance
+### W7 — Acceptance and runtime
 
-- **#25 — current default / explicit legacy:** implementation is underway. G0 selected current `2026.10.0` and token-free legacy `4.14.0` on Linux/amd64 with supplied current entitlement, followed by independent execution/contract checks. The default, WithLegacy, deferred secret activation and selected contract fixes are implemented; the shared suite grew to24cases with independent image receipts. Earlier public-API pairs passed24/24each, but the newest current run has the WS5 failure above. This remains dirty development evidence, not release certification. Registry/image/tag overrides stay independent, no downgrade is inferred, and legacy support lifetime remains open.
-- **Activation/onboarding — baseline:** transfer a user-supplied token securely to the container, not to Client/AWS workload credentials. The existing string-env escape hatch works by source; approved design selects env plus WithAuthToken input, explicit fluent above extra-env above host key, and preserved secret parameters. This is a design choice, not shipped API. Explain missing/invalid/expired activation without exposing values. Account/license management stays with the user/vendor: no implicit browser login, CLI install or global credential/profile mutation. Optional interactions need explicit scope; not every Interaction API shares an experimental gate.
-- **Runtime qualification — baseline:** use the [dated platform evidence](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/2026-10-16-aspire-aws-evolution-research.md#7-runtime-ecosystem-and-official-bootstrap-maintenance), not a fresh broad research loop. Current images require auth even on Hobby; that plan's coverage is neither our product boundary nor a universal release gate. Validate actual bootstrap/CF/CDK/assets and SQS/Streams tool flows under the selected image/entitlements; token alone proves no API/property parity. Missing/invalid/valid activation, safe failure/dependency behavior and actual test totals need acceptance, not weaker health checks.
-- **Platform migration effects:** retain new provider/default-engine, CF update/removal, old-state incompatibility, removed in-image tooling, URL/DNS/TLS/signing, license-cache/offline and child-runtime-image risks. The old platform watch's no-token-first trigger predates this product decision; refresh that dated guidance with the owning runtime/docs work. No provider, plan, security or token-free certification follows from public source/registry metadata.
-- **CDK bootstrap routine maintenance:** [official-source audit](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/2026-10-16-aspire-aws-evolution-research.md#71-official-bootstrap-current-payload-is-already-current-maintenance-still-matters) found the current v32 payload already identical to the observed published toolkit template. No production refresh is needed now. Retain exact-source/version/hash and full semantic/IAM review on relevant dependency/release maintenance; equal bytes mean verified/no change. Do not confuse CLI/lib/schema/bootstrap versions or raw Aspire CF defaults with CLI parameter choices. Scheduled advisory drift automation is optional, not approved CI work.
-- **Native/licensed capabilities:** retain Lambda debugging/layers/runtime/socket research and feature-specific entitlement acceptance without separate package editions. Native LocalStack Lambda differs from the Test Tool. Container retention, license cache, durable data, persistence volumes, image digest/pull policy and interactive service selection are distinct future choices, not automatic additions to the baseline.
+- **Composition matrix** (composition design, section 8): every allowed combination gets an end-to-end AppHost scenario that checks routing, identity and isolation at the real callers; every forbidden combination is rejected before start, with a recording boundary proving no provisioning attempt and no cloud call. Every scenario runs on `net10.0` and `net11.0`. LocalStack current and legacy are runtime profiles of one backend; Floci gets its own column.
+- **Packed-package runtime scenario** (open since 13.6.0): run at least one real-request scenario against the packed `.nupkg` for the same SHA. Today the trusted pair runs the source projects and the packed-consumer check starts no service.
+- **CDK asset scenario on both AWS backends:** FILE and ZIP byte readback, second-run reuse, `ExpectedBucketOwner` (O07). X10 found no Floci gap: the upload worked when the manifest was passed to the uploader directly. In the scratch fixture, AWS hosting 13.7.4's provisioner selected no asset manifest, which is backend-independent. If the scenario fails on both backends, root-cause it as an AWS hosting or package defect and draft the upstream issue (W9). Floci claims CDK assets only after the scenario passes on Floci.
+- **Current default refresh:** qualify a November LocalStack image as the current default if it qualifies. X1 already ran the `2026.11.1` candidate for inventory controls. Include a failed-update rollback case.
+- **Legacy support lifetime:** still open; decide separately from vendor backports.
+- Command and inventory tests (W4) on current and legacy; polyglot tests (W5).
+- **Carried from WS5:** regressions for bare explicit references, #24 and #34 stay and move to 17.0 APIs; callback coverage for `LOCALSTACK_HOST`, ordering and global hooks; assertion strength (exact env values, real outcomes) and fixture isolation (region assumptions, shared data, global-hook cleanup); bootstrap, error, cancellation and asset-security acceptance; consumer-test guidance (allocated endpoints, readiness, persistent lifetime, parallel AppHosts, packed and CPM consumers).
+- **Still tracked, cause unknown:** the October redirect timeout (do not raise timeouts or add retries; a recurrence needs gateway logs from a scrubbed artifact sink); native Windows and macOS external cancellation; the old SQS failure note (unverified; needs a failing run before any classification or skip).
+- **Runtime platform risks** carried from WS7: new providers, CloudFormation update and removal, old-state incompatibility, removed in-image tools, URL, DNS, TLS and signing, license cache and offline use, child runtime images. Native Lambda debugging, layers and persistence are feature-specific entitlement checks, not package editions.
+- **Deployment-artifact drift checks** (O10): candidate. X8 showed Aspire's output comparer works when artifacts are placed explicitly under its root; no new comparison engine is needed. Not selected.
 
-### WS8 — Observability / UX Features · Later Candidates / Distant HQ Vision
+### AZ — Azure package
 
-- **Future LocalStack HQ / developer workbench:** consolidate dashboard child-resources and the standalone resource-viewer idea (old todo #1/#16). Owner intent: make resources actually running inside the selected LocalStack instance visible and approachable, rather than showing only the emulator container or links to real AWS.
-  - Owner-reported UX gap, not yet reproduced in this session: emulated AWS resources are not visible in the Aspire dashboard, and some resource links lead to real AWS. Verify the exact resource/link types and target instance before classifying or fixing the behavior.
-  - Long-term quality-of-life direction: discover and browse local stacks, Lambdas, buckets, queues and tables, with useful local details and deliberately scoped test interactions. The Lambda Test Tool's UI for submitting event JSON is the experience reference, not a requirement to reimplement that tool or promise native Lambda support.
-  - Evaluate Aspire dashboard integration, existing LocalStack UI/tools/APIs, a thin local companion UI, or a combination before building another console. Preserve allocated-endpoint/backend identity, image/plan compatibility, secret handling and explicit safeguards for mutating actions; no implicit real-AWS fallback.
-  - **Future candidate only:** no chosen architecture, implementation scope, delivery date or new priority. Do not build both a dashboard projection and a standalone UI by default. Explore a playground demonstration when this work is selected, consistent with the playground vision above.
-- **#26 — provisioning/container escape hatch:** retain init/file/Ready or post-stack seed-completion options for SES and datasets. A completed init stage can contain failed scripts; require actual success and avoid a LocalStack→CF→LocalStack wait cycle. SESv1 API seeding differs from SESv2 CloudFormation identity support; current release notes do not close the issue or establish plan/property acceptance. Research mechanisms exist; a selected package hook still needs design.
-- **Dashboard/toolbox adoption:** retain commands, URLs, icons, grouping/parent-child relationships, safe backend explanation and deliberate MCP visibility. Existing Aspire UI/telemetry/history and LocalStack browser/Inspector/tooling should be assessed before building a parallel console/state store. Hidden is not MCP exclusion, and visibility/confirmation is not authorization. Coordinate helper visibility with WS6.
-- **Local navigation versus routing correctness:** the reported real-AWS browser links and missing emulated-resource visibility need exact resource/link verification. A display/navigation defect is not proof SDK requests escaped to AWS; an actual routing-contract violation belongs in the baseline, not behind the distant HQ feature.
-- Consider a runnable eager-loading playground; current coverage lives in integration tests.
-- Preserve service-flow opportunities beyond current samples: ingestion/fan-out, Kinesis workers/indexed views, conditional local Cognito/SES auth, native Scheduler/Web Functions, and official AgentCore emulation with local business data. Use ordinary supported constructs/APIs where possible, not one package wrapper per AWS service; acceptance and vendor prerequisites stay explicit. See the opportunity routing below.
+#18. A separate package in the same repository ([ADR 0002][adr2]), name per the package ID decision.
+- **Adoption** ([ADR 0004][adr4]): mark each Bicep resource with `EmulatorResourceAnnotation` at builder-phase `BeforeStart` so Aspire's provisioner skips it; compile Bicep to ARM with the `bicep` CLI (a required-command check); deploy through the package's own ARM client to the emulator; validate and map outputs; complete the resource's current provisioning task from a public pipeline step. X14 and X14b proved this on Aspire 17.0.0, including the replaced completion source.
+- **Service-agnostic:** no per-service list or allowlist. The emulator's coverage decides; a rejected deployment fails the start with the emulator's error, naming the resource and the backend. The package depends on `Aspire.Hosting.Azure` only; typed resource packages stay the user's dependency. Tests prove the generic path with Storage (Blob, Queue, Table) first, then a service with a different output shape, such as Key Vault or Service Bus. A per-backend capability table links each claim to its test.
+- **Fail-closed layers:** L1 model assertion (primary; X16), L2 a run-mode credential provider that throws on any token request, L3 an emulator-only transport, L4 rejection of real-Azure output hosts the backend did not map, L5 no deployment-state cache.
+- **Azure workload identity** (lead's call, verified by X21): the mapped endpoint plus the standard Azure Identity settings with emulator values, and the credential chain pinned to the environment credential. If X21 fails, the fallback is a run-mode Bicep override with shared-key access for emulated resources only. No client-side package is planned.
+- **Experiments still open:**
+  - **X19**, stock Azurite (`RunAsEmulator()`) next to adopted LocalStack Azure Storage in one AppHost: **inconclusive**, no mixed-AppHost runtime receipt yet;
+  - **X20**, address mapping without a fixed port: not run. No fixed host port 4566 unless X20 proves both alternatives fail;
+  - **X21**, the Azure workload identity above: not run;
+  - stock Blob health, `WaitFor` and RBAC behavior on adopted resources: not covered by X14b.
+- **Release channel:** open decision, after X19 and X20.
+- **Upstream:** request public ARM endpoint and credential options in Aspire's Azure provisioning (W9). It would replace the package's deployer.
 
-### WS9 — Documentation Maintenance Ownership · Completed Consolidation / Delivery-Aligned Docs
+### FL — Floci backends for AWS and Azure
 
-The consolidation is complete (see Completed Work). Remaining feature-specific docs travel with their owning workstream: topology with WS4, consumer-test guidance with WS5, platform/token guidance with WS7, and ecosystem guidance with WS10. New documentation defects can reopen WS9, but resolved template wording and matching image defaults are not outstanding bugs.
+Owner decision, 2026-11-28: Floci ships as a backend inside each cloud package ([ADR 0002][adr2]). Not implemented.
+- **AWS:** as a plain image override, Floci 2.5.0 passed 24, failed 2 and did not run 8 of the 34 W1 integration tests (X10). The LocalStack.Client package passed a selected slice of 10 functional cases on Floci; 40 cases were not run (X13). The backend needs its own health route and predicate, activation (none), inventory, commands and capabilities through the internal backend contract.
+- **Azure:** Floci Azure advertises `*.blob.core.windows.net` and accepts explicit path-style requests on its own port (X15). Address mapping depends on X20.
+- **Entry names:** proposed `AddFlociForAws` and `AddFlociForAzure`. They must not collide with `CommunityToolkit.Aspire.Hosting.Floci` (`AddFlociAws`, `AddFlociAzure`); check its type names for CS0104.
+- **CommunityToolkit Floci:** that package's Floci resource in the same AppHost as ours counts as a second emulator for that cloud and is rejected before start. Contributing the bridge to the toolkit stays an option for later.
+- **Courtesy heads-up:** LocalStack gets a heads-up before the public preview; the copy goes to the owner first (see W8).
 
-Baseline guidance must explain current/legacy choice, token-versus-AWS-credential separation, custom image overrides, migration prerequisites and trusted/fork CI limits, and keep the existing playground journeys runnable. Refresh older platform-watch and eager-service allow-list prose using the October evidence: provider filtering/dependency expansion and requested-service health are not one unconditional set. Research-time statements and issue/publication snapshots remain dated; they are not new runtime certification or policy edits.
+### W8 — Discoverability
 
-### WS10 — Aspire Ecosystem Integration · TS Next After the Baseline
+- README and playgrounds show the 17.0 journeys. The old playground vision (meaningful end-to-end journeys, visible capabilities) applies; service-flow candidates such as S3 ingestion and fan-out (O01), a Kinesis worker (O08) and AgentCore with local business data (O09) are playground candidates, not selected.
+- An `integrationSources` recipe in the README, and an aspire.dev integration page with C#, TypeScript and Go tabs (outward; approval at PR time).
+- The 13.x-to-17.0 upgrade guide assembled from the W2 and W3 entries.
+- **Marketing and search plan:** internal evidence, 2026-11-28, "Floci visibility plan for the LocalStack .NET family". It proposes package metadata, repository settings, outreach and a check that keeps the capability tables true. Every outward step waits on the owner decisions listed under Open decisions.
+- Public copy names the backends and does not count them.
 
-**The broad refresh is complete; delivery design is not.** Use the [October architecture/runtime/AWS/Core research](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/2026-10-16-aspire-aws-evolution-research.md). The [July document](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/ws10-aspire-ecosystem-integration-research.md) is historical context, not a current API/setup recipe. The first new product capability after the baseline is **TS AppHost authoring without user-written C#**, not every researched opportunity in one release.
+### W9 — Upstream
 
-- **First TS contract — design next:** choose the initial authoring/provisioning subset, then preserve add/use/reference, waits/markers, enabled/disabled/null, allocated values, Client env and service-aware health. Creator export alone is insufficient; CF provisioning destinations need a distinct path from env-capable workload reference hooks. Do not promise all CF/CDK projection or rewrite public C# return types by default.
-- **Generated/binary acceptance:** validate actual export/loading/typecheck/startup and chosen enabled/disabled/reference journeys plus existing C#/old-compiler consumers. Bundled analyzer opt-in, exports, tags, package loading and catalog discovery are separate. Guest authoring is not SDK-free managed execution or native workload SDK configuration; Go is a separate experimental candidate, not automatic TS parity.
-- **Discovery/acquisition/update strategy:** preserve manual package/project consumption as an option. The current prefix restriction and package/assembly/CI identity differences are researched, not solved by adding a tag. CommunityToolkit re-homing or upstream filter widening require a separate choice; neither is a prerequisite assumed for all TS support. Include packed identity/README, project-reference and CPM/file-based consumer evidence; guest update can conditionally replace a project-valued reference, so never promise blanket updater protection.
-- **Modern Aspire mechanisms:** use the complete module-fit map rather than re-auditing the whole ecosystem. Thread-safe annotations, Lambda defaults/macOS fixes and other inherited improvements are not duplicate implementation tasks. Custom health, contextual endpoints, files/volume/pull bridges, Ready, secret parameters and diagnostics belong to the selected owning journey; a newer API does not justify an unrelated rewrite.
-- Route support extensions/native SDK convenience/hybrid/Compose/UX work to WS3B/WS4/WS5/WS6/WS7/WS8 instead of duplicating tasks. WS3A is merged; it is not an unresolved prerequisite. The baseline's wiring fixes precede TS projection, but no general architecture cleanup is required merely to start that design.
+Upstream Watch in the repository owns measurements and closing triggers. Filing and opening PRs need the owner's approval.
+- **`aws/integrations-on-dotnet-aspire-for-aws`:** a PR for an endpoint and credentials seam on `IAWSSDKConfig` or the CDK uploader factories. Once merged it deletes the process-global SDK hooks and the type sniffing. Watch #255 (Aspire 17), #246 (run-mode `-local` CDK stack, which the AWS bridge must route) and #247 (Lambda Test Tool 0.16.0). Release note: AWS 13.7.4 is compiled against Aspire 13.6.5; the trusted pair is the Aspire 17 runtime gate.
+- **Carried from WS11:** the Lambda Test Tool bundled-SDK signing draft (correct its explanation per Upstream Watch before sending); the API Gateway same-Lambda route-key overwrite (needs a minimal HTTP reproduction before filing); the S3 removal helper that calls the creation helper (verify synth and event behavior and search for duplicates first).
+- **Aspire:** public ARM endpoint and credential options for Azure provisioning (AZ).
+- **CDK asset manifest selection:** draft an issue only if W7's asset scenario fails on both backends.
+- **Slopwatch** [dotnet-slopwatch#168][slopwatch168]: `analyze` support for the failure threshold and path exclusions in repository config.
 
-### WS11 — Upstream Reports · External Follow-up
+## Where the old workstreams went
 
-[Upstream Watch](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/master/docs/upstream-watch.md) owns the signing evidence, tool versions, and closing triggers; keep measurements there rather than reproducing them in this backlog.
+The 13.6.0-era IDs (WS0 to WS11, opportunity cards O01 to O12, and the old `todo.md` note IDs) map to the new workstreams as follows. Items that closed say why.
 
-- **`aws/aws-lambda-dotnet`:** retain the existing Lambda Test Tool bundled-SDK draft; correct its first-two-rows explanation as in Upstream Watch before sending. The AppHost SDK fix does not update the separate tool graph. Filing remains with Deniz; after filing, attach the URL to the closing trigger. Newer tool UI/REST/reverse-proxy value and install/override policy remain useful separately from signing; no tool installation or region-pin removal is approved here.
-- **`aws/integrations-on-dotnet-aspire-for-aws` — Gateway routes:** October source/controlled configuration evidence now explains same-Lambda route-key overwrite; distinct-resource controls survive. Reuse that evidence and obtain the minimal HTTP reproduction needed for a runtime claim before filing. Do not repeat the broad July investigation or treat the missing historical design note as the only evidence.
-- **`aws/integrations-on-dotnet-aspire-for-aws` — S3 removal helper:** retain the source-only candidate where the SQS removal convenience calls the creation helper; generic EventType is an alternative. Verify the focused synth/event behavior and duplicate search before proposing an upstream report. No issue was filed or emulator event executed by this groom.
+| Old item | New home or reason it closed |
+| --- | --- |
+| WS0 analyzer modernization | Done before 13.6.0 (`80c9566`) |
+| WS0.5 analyzer arbitration | W1 remaining |
+| WS1 package update | W1 (Aspire 17, AWS 13.7.4, net10 and net11) and routine maintenance |
+| WS1.5 CDK asset routing | Done in 13.4.0; the SDK hooks it added stay under the workaround conditions until W9 |
+| WS2 Aspire/AWS modernization | Done in 13.4.0 |
+| WS3A AppHost API boundary | Done in 13.6.0; its deprecated surface removed in W1; its overloads replaced by W2's single entry method |
+| WS3B bare explicit references | Done in 13.6.0; regression carried in W7 |
+| WS3B imports, outputs, construct references | W3 resource kinds (O02, O03) |
+| WS3B target-aware helper attachment | W3 event-source kinds; selective per-resource routing closed by [ADR 0003][adr3] (no hybrid) |
+| WS3B app-like resource coverage | RR (host processes by reach, containers by signal) |
+| WS3B ownership and lifecycle | W2 (bootstrap per emulator, registration at BeforeStart, restart-safe wiring); global asset-hook isolation is safe under one AWS emulator per AppHost and is removed by W9 |
+| WS4 #24 | W2 endpoint views |
+| WS4 #34 | Done in 13.6.0; regression carried in W7 |
+| WS4 #35 | W2 (`DOCKER_HOST` only with the socket) |
+| WS4 SDK signing restrictions | Upstream Watch and W9 |
+| WS5 shared runtime matrix, scratch storage, CI evidence, fixed waits | Done in 13.6.0; extended to net10 and net11 in W1 |
+| WS5 packed-package pair, redirect timeout, Windows and macOS cancellation, test-quality items | W7 |
+| WS5 reflected-type guards | W2 (typed internal-type table; `ConstantsTests` is the contract test) |
+| WS5 Client Trusted Publishing scope | Cross-repository dependency section |
+| WS6 container-options immutability, container capability exposure | Closed by W2: mirror properties removed in favour of Aspire's own APIs |
+| WS6 CDK bootstrap ordering, environment-callback timing | W2 |
+| WS6 helper dispatch duplication | W3 (one code path per resource kind) |
+| WS6 helper visibility | W4 (`ExcludeFromMcp`, hidden helpers) |
+| WS6 health checks | W2 shared health scheduling; lazy and eager meaning kept; Floci differences under FL |
+| WS6 Client warning noise and no-SSO experience | W3 native CloudFormation client and RR identity ownership (O06) |
+| WS6 positional `null` ambiguity | Fixed in W1; removed structurally by W2 |
+| WS6 eager-service error wording | W2 |
+| WS6 package identity | W1 remaining |
+| WS6 CDK global ownership | W9 seam; until then one AWS emulator per AppHost ([ADR 0003][adr3]) |
+| WS6 parked Client session helpers | Closed: W3 removes the Client dependency |
+| WS7 #25, activation and onboarding | Done in 13.6.0; W2 makes activation a secret parameter and stops on a missing token |
+| WS7 runtime qualification, platform migration effects, CDK bootstrap maintenance | W7 (the CDK template gate landed in W1, [#55][pr55]) |
+| WS7 native and licensed capabilities | W7 entitlement checks; persistence and lifetime through Aspire's APIs in W2; `WithDockerSocket` in W2 |
+| WS8 HQ / developer workbench, dashboard and toolbox | W4 |
+| WS8 #26 | W6 |
+| WS8 real-AWS links versus routing | W3 native CloudFormation client (X4) |
+| WS8 eager-loading playground, service-flow opportunities | W8 playground candidates |
+| WS9 documentation | Each workstream owns its docs; W8 assembles the upgrade guide |
+| WS10 TypeScript AppHost, Go | W5 |
+| WS10 catalog discovery and package strategy | W8 and the package ID decision |
+| WS10 modern Aspire mechanisms | W2 and W4, where a journey needs them |
+| WS11 upstream reports | W9 |
+| O01 S3 ingestion and fan-out | W8 playground candidate; W4 commands (SNS publish, SQS send) |
+| O02, O03 construct, output and imported-stack references | W3 |
+| O04 seeded readiness | W6 |
+| O05 Client and native SDK lanes | W3 connection styles (selected) |
+| O06 no SSO surprises | W3 and RR |
+| O07 FILE and ZIP assets | W7 CDK asset scenario on both AWS backends |
+| O08 Kinesis worker | W8 playground candidate, not selected |
+| O09 AgentCore | W3 endpoint exemption; W8 playground candidate |
+| O10 deployment-artifact drift | W7 candidate (X8), not selected |
+| O11 backend explanation | W4 backend panel |
+| O12 TypeScript authoring | W5 |
+| Notes 1 and 16 (dashboard, viewer) | W4 |
+| Note 2 (redirect DynamoDB Local) | Still rejected; W2's composition guard now rejects an AWS emulator with DynamoDB Local ([ADR 0003][adr3]) |
+| Note 3 (public `CreateServiceConfig<T>()`) | Closed with the Client dependency (W3) |
+| Note 4 (container-options immutability) | Closed by W2 |
+| Notes 5 and 6 (Lambda debugging, Pro support) | W7 entitlement checks; no separate edition |
+| Notes 7 and 9 (Client host and port as source) | Closed: Aspire allocates endpoints; W2 endpoint views |
+| Note 8 (callback tests) | W7 |
+| Note 10 (Client options on `AddLocalStack`) | Done: removed in W1 |
+| Notes 11 to 13 (unit review, integration enrichment, slow grouping) | W7 |
+| Note 14 (reflected-type guards) | W2 |
+| Note 15 (Client AWS config warning) | W3 and RR |
+| Old decision: image tags | Selected for 13.6.0; refresh in W7 |
+| Old decision: legacy and token design, shared matrix, trusted CI | Done in 13.6.0 |
+| Old decision: TypeScript scope, migration communication | W5 and W8 |
+| Old decision: persistence, socket and offline policies | W7 and W2 |
+| Old decision: .NET 8/9 end of support | Closed: 17.0 targets net10 and net11 (W1) |
 
-## Research Opportunity Routing
+## Open GitHub issues
 
-These are the twelve researched opportunity families, not twelve new mandatory workstreams or a release sequence. Existing-contract portions are assessed for the baseline under WS3B/WS4; **TS alone is selected as the next new capability**. All other additions remain candidates with explicit prerequisites/acceptance in the [research cards](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d0d723c099a723e86a6ed8a9b663173e080bfce5/docs/plans/2026-10-16-aspire-aws-evolution-research.md#5-twelve-unordered-opportunity-cards).
+Snapshot of `localstack-dotnet/dotnet-aspire-for-localstack`, polled 2026-11-28: seven open issues. All seven are planned to close in 17.0. Issues close when 17.0 reaches `master`. Each closing comment needs the owner's approval.
 
-| Card | Distinct user value retained | Owning work / disposition |
-| --- | --- | --- |
-| O01 | S3 ingestion and SNS/SQS fan-out lab | WS8/WS3B/WS5; candidate, including hidden native CDK helper prerequisites |
-| O02 | Least-knowledge individual construct/output references | WS3B; separate contract repair from new convenience |
-| O03 | Read existing local CF stacks without applying them | WS3B/WS5; import contract/manual-client path versus extension |
-| O04 | Successful seeded-ready data, not merely edge-ready | WS8 #26/WS7/WS5; candidate with script-success and acyclic waits |
-| O05 | Client-compatible and intentional native SDK workload lanes | WS3B/WS4/WS10; preserve Client lane, new native convenience unselected |
-| O06 | No SSO surprises and truthful no-egress guidance | WS6/WS3B/WS7; needed baseline diagnostics versus stronger future guarantees |
-| O07 | Real FILE/ZIP assets and optional packaged-native parity | WS3B/WS5/WS7; bytes/error proof distinct from optional native Lambda |
-| O08 | Kinesis worker and indexed/streamed materialized view | WS8/WS5/WS7; candidate, not an invented new Aspire poller |
-| O09 | Official AgentCore emulator with LocalStack business tools | WS8/WS10/WS5; complementary candidate, not native AgentCore parity |
-| O10 | Hermetic deployment-artifact drift checks | WS5/WS10/WS6; useful build/reference reuse, not wholesale local deployment |
-| O11 | Safe selected-backend explanation/diagnostics | WS8/WS6; candidate, no secret or mutation/routing guarantee |
-| O12 | TS authoring with unchanged adapter semantics | WS10; next new capability, initial projection scope still open |
+| Issue | Topic | Workstream | Planned disposition |
+| --- | --- | --- | --- |
+| [#12][i12] | `IResourceWithEndpoints` instead of `IResourceWithConnectionString` | W2 | Fixed per [ADR 0007][adr7]: emulators expose endpoints and stop implementing the connection-string interface |
+| [#18][i18] | LocalStack for Azure | AZ | Fixed by the Azure package; the release channel is still open |
+| [#24][i24] | `LOCALSTACK_HOST` and container port mismatch | W2 | Fixed by consumer network views for every injected URL |
+| [#25][i25] | Current image requires an auth token | W7 | Fixed in 13.6.0; closed after 17.0 qualifies its current default and the missing-token stop |
+| [#26][i26] | SES v1 email identity without Pro | W6 | Init-hook and seed path, plus an explanation that the SES v1 API without Pro is a LocalStack licensing matter |
+| [#34][i34] | Shared health-check name | W7 | Fixed in 13.6.0; closed after its regression passes on 17.0 |
+| [#35][i35] | `DOCKER_HOST` without the socket | W2 | Fixed: `DOCKER_HOST` only with the Docker socket |
 
-## Historical todo.md Dispositions
+## Open decisions
 
-These are old **note IDs**, not GitHub issue numbers or test-completion checkboxes. Workstream sections above own the actionable details.
+- **Stable bar for 17.0.** Proposed in the release plan: every workstream merged, the trusted pair green, the packed-package scenario passing. Not approved.
+- **Azure release channel:** stable with 17.0 or a `-preview` package. Decided after X19 and X20.
+- **Package IDs.** `Aspire.Hosting.LocalStack` and `Aspire.Hosting.LocalStack.Azure` if the Aspire team's offer to share the `Aspire.Hosting.*` prefix goes ahead; otherwise `LocalStack.Aspire.Hosting` and `LocalStack.Aspire.Hosting.Azure` ([ADR 0002][adr2]).
+- **Legacy runtime support lifetime.**
+- **Marketing and search** (internal evidence, 2026-11-28, "Floci visibility plan for the LocalStack .NET family", section 7):
+  1. Send the LocalStack heads-up now?
+  2. Is a non-affiliation line accurate, or does an open-source program license need to be disclosed instead?
+  3. A nuget.org prerelease for the public preview, or previews on GitHub Packages only?
+  4. Apply for a NuGet ID prefix reservation for `LocalStack.`?
+  5. The answer if LocalStack asks that a package offering Floci not carry the LocalStack name.
+  6. The venue for the long-form post.
+  7. Whether the metadata fixes that are true today go out before 17.0 or with it.
 
-| Note ID | Topic | Disposition |
-| --- | --- | --- |
-| 1 / 16 | Dashboard resources / standalone viewer | Consolidated in WS8 |
-| 2 | Redirect DynamoDB Local to LocalStack | Rejected; existing fail-fast contract |
-| 3 | Public `CreateServiceConfig<T>()` / reflection | Parked in WS6 |
-| 4 | Container options immutability | WS6 design decision |
-| 5 / 6 | Lambda debugging / historical Pro support | WS7 native/runtime/entitlement qualification; no separate integration edition |
-| 7 | Client host/port as source of truth | AppHost endpoint ownership implemented; remaining topology defect is WS4 #24 |
-| 8 | Callback tests | Partial coverage; remaining gaps in WS5 |
-| 9 | Host port from Client `Config.EdgePort` | Retired as an implementation proposal: allocated-endpoint ownership supersedes it; remaining consumer-view mismatch is #24, not a second port source |
-| 10 | Remove Client options from `AddLocalStack` | WS3A added owned overloads and deprecated the retained compatibility path |
-| 11 / 12 / 13 | Unit review / integration enrichment / slow grouping | WS5 |
-| 14 | Reflected AWS-type guards / wrappers | Guards exist; dispatch coverage WS5, abstraction WS6 |
-| 15 | Client-side AWS config warning | WS6 |
+## Inbox
 
-## Open GitHub Issues
+New ideas land here and move to an owning workstream when groomed.
 
-GitHub state snapshot: **2026-10-16**, not re-polled during this groom. The workstream owns the disposition; research and roadmap decisions do not close issues automatically.
+- **AWS Emulator (`aws/aws-emulator`)** is not a backend of this package ([ADR 0002][adr2]). An official Aspire integration for it belongs in `Aspire.Hosting.AWS`. If one ships, an AppHost that declares it with this package's AWS emulator has two AWS emulators and is rejected before start; that guard rule is added when the AWS type exists.
+- **Real-cloud hybrid** (some resources emulated, others real) is explicitly unsupported ([ADR 0003][adr3]). This replaces the old "later candidate" entry.
+- **Compose publishing for CI** (old inbox): emulator resources are excluded from publish output in 17.0, and a published AppHost describes the real clouds. Re-raise only with a concrete need.
+- **GCP:** not in 17.0. The structure must not block it.
 
-| Issue | Topic | Disposition |
-| --- | --- | --- |
-| #12 | Endpoint interface for bare SDK consumers | Existing connection-string expression covers the recorded scenario; no interface addition selected |
-| #24 | `LOCALSTACK_HOST` port mismatch | WS4: consumer-context Host/Port released in 13.6.0; supported host and managed-container topologies pass; the advertised-host/native-Lambda scope stays open |
-| #25 | New-image auth token | WS7: activation wiring and the real-start guard are released in 13.6.0; images qualified locally, on GitHub-hosted runners and natively on Windows and macOS |
-| #26 | SES / container access / provisioning | WS8 + WS7; preserve API-seed versus CF-provider distinction |
-| #34 | Shared health-check name | WS4: implemented with a permanent regression, released in 13.6.0; the issue is still open on GitHub |
-| #35 | Unconditional `DOCKER_HOST` | WS4 focused behavioral triage, not an assumed startup failure; does not gate 13.6.0 (owner ruling, 2026-11-14) |
-| #18 | LocalStack for Azure | Out of scope for this release; separate effort |
-
-## Open Decisions
-
-- ~~Select exact verified current/legacy image tags~~ Selected: current `2026.10.6` and legacy `4.14.0`, by tag, with the index digest recorded in `runtime-images.json` and no digest pin. Determine the legacy support lifetime/deprecation separately from vendor backports.
-- Implement and verify the approved legacy/token design without breaking generic image overrides or taking over account/login management; secret lifecycle, late-hook/parameter behavior and persistent reuse still need the plan's acceptance evidence. Env+fluent and their precedence are settled, not another product questionnaire.
-- Design the common-suite matrix, process/concurrency isolation, trusted CI token handling and fork behavior. Both runtime results are required for release; exact workflow implementation is not approved by this backlog.
-- Turn each first-delivery contract failure into a focused reproducer and bounded fix design; classify remaining import/output/container/late-registration behavior against published promises rather than automatically including or excluding it.
-- Choose migration communication/release mechanics for an account-requiring default and set the first TS authoring/provisioning scope after the baseline. No release date/version or full CF/CDK export contract is selected here.
-- Retain independent choices: container-options immutability/callback/global ownership (WS6), catalog/package strategy (WS10/WS6), persistence/socket/offline policies (WS7), and seed/HQ surfaces (WS8). These do not reopen the agreed current-default/explicit-legacy direction or TS ordering.
-
-- **.NET 8/9 end of support (2026-11-10).** The package targets net8/net9/net10 with `CheckEolTargetFramework=true` and warnings as errors. As of 2026-11-14, SDK 10.0.404 raises no NETSDK1138, and Aspire 13.6.5 still targets net8. Decide the target-framework policy when that warning appears, aligned with Aspire.
-
-## Inbox / Untriaged
-
-Capture new ideas here, then move them to an owning workstream during grooming. Already-triaged catalog discoverability belongs only to WS10.
-
-- Hybrid real-AWS mode: retain per-resource LocalStack ↔ AWS switching as a later candidate, outside the first delivery. `AddExternalService()` was an earlier idea, not a solution to backend identity or process-global CDK hooks.
-- LocalStack MCP: a separate server is documented; a container-owned endpoint and automatic Aspire discovery remain unproved. Evaluate token/tool/allocated-endpoint targeting, mutating-action safety and annotations only for a selected workflow; preserve the original watch without pretending no ecosystem MCP exists.
-- Optional opt-in Compose publishing for CI while keeping the default dev-only manifest exclusion; feasibility and docker.sock/security implications need research.
-- Consumer URL guidance: distinguish proxy-routed API requests from browser-facing/presigned URL generation. The playground uses a LocalStack-aware helper; validate any alternative registration advice before documenting it.
-- CodeQL analysis quality: a July run reported low call-target coverage under default C# `build-mode: none`. Re-check the warning before proposing advanced setup; no current quality measurement was made during this groom, and CI changes need approval.
+[adr]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/README.md
+[adr1]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0001-emulator-presence-routes-its-cloud.md
+[adr2]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0002-one-package-per-cloud.md
+[adr3]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0003-one-emulator-per-cloud-no-hybrid.md
+[adr4]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0004-adopt-azure-resources.md
+[adr5]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0005-one-connection-style-per-workload.md
+[adr6]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0006-route-by-reach-inspect-everything.md
+[adr7]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0007-emulators-are-endpoint-resources.md
+[glossary]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/GLOSSARY.md
+[changelog-17]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/CHANGELOG.md
+[deviations]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/docs/engineering/workflow.md#handle-deviations
+[pr50]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/50
+[pr51]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/51
+[pr52]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/52
+[pr53]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/53
+[pr54]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/54
+[pr55]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/55
+[pr56]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/56
+[i12]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/12
+[i18]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/18
+[i24]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/24
+[i25]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/25
+[i26]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/26
+[i34]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/34
+[i35]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/35
+[client27]: https://github.com/localstack-dotnet/localstack-dotnet-client/issues/27
+[client50]: https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50
+[client83]: https://github.com/localstack-dotnet/localstack-dotnet-client/pull/83
+[slopwatch168]: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/168
