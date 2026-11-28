@@ -177,7 +177,6 @@ Owner decision, 2026-11-28: Floci ships as a backend inside each cloud package (
 - **Azure:** Floci Azure advertises `*.blob.core.windows.net` and accepts explicit path-style requests on its own port (X15). Address mapping depends on X20.
 - **Entry names:** proposed `AddFlociForAws` and `AddFlociForAzure`. They must not collide with `CommunityToolkit.Aspire.Hosting.Floci` (`AddFlociAws`, `AddFlociAzure`); check its type names for CS0104.
 - **CommunityToolkit Floci:** that package's Floci resource in the same AppHost as ours counts as a second emulator for that cloud and is rejected before start. Contributing the bridge to the toolkit stays an option for later.
-- **Courtesy heads-up:** LocalStack gets a heads-up before the public preview; the copy goes to the owner first (see W8).
 
 ### W8 — Discoverability
 
