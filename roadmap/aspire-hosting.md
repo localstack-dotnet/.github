@@ -22,9 +22,9 @@ This is the backlog and the agreed direction, not an implementation plan. In pro
 | ID | Workstream | Status | Next step |
 | --- | --- | --- | --- |
 | W1 | Foundation | 🔨 | Analyzer policy and CodeQL remain |
-| W2 | Core shape (breaking) | 🔨 | Integrate local AWS bridge, activation and bootstrap changes |
-| W3 | LocalStack.Client decoupling and connection styles | 🔨 | Combine with W2 and verify the packed consumer |
-| RR | Route by reach and the identity sentinel | 🔨 | Verify sequential startup and late workloads on the combined revision |
+| W2 | Core shape (breaking) | 🔨 | Combined with W3 on a local branch (2026-12-20); offline build, unit, egress and source checks pass. Push and PR need owner approval |
+| W3 | LocalStack.Client decoupling and connection styles | 🔨 | Verify the packed consumer, runtime and Windows process cases on the combined revision |
+| RR | Route by reach and the identity sentinel | 🔨 | Unit tests for sequential startup and late workloads pass on the combined revision; runtime evidence remains |
 | W4 | Dashboard, commands and inventory | 🔬 | Command set narrowed by X1, X2, X3, X6 and X7; builder picks the final set |
 | W5 | TypeScript and Go AppHosts using the same .NET implementation | 🔬 | X5 and X18 tested selected exports; verify every feature |
 | W6 | Startup initialization (#26) | 🔜 | No seed API; test native script mounts and a one-shot workload after W2 and W3 combine |
