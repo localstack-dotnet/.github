@@ -1,6 +1,6 @@
 # Aspire Hosting roadmap
 
-Updated 2026-12-19 for the 17.0 delivery and acceptance review. The original composition design dates to 2026-11-28.
+Updated 2026-12-20 for the 17.0 delivery and acceptance review. The original composition design dates to 2026-11-28.
 
 This file owns Aspire Hosting's status, backlog and open decisions. The [organization roadmap](../ROADMAP.md) owns cross-product priorities. Current behavior, configuration and rules live in the [Aspire Hosting repository](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack). Hard-to-reverse decisions live in its ADRs, and the words used here follow its glossary (landed in [#56][pr56]: [ADRs][adr], [glossary][glossary]). Dated research, plans and experiments are in the organization's private archive and are cited here by date and title.
 
@@ -22,15 +22,15 @@ This is the backlog and the agreed direction, not an implementation plan. In pro
 | ID | Workstream | Status | Next step |
 | --- | --- | --- | --- |
 | W1 | Foundation | 🔨 | Analyzer policy and CodeQL remain |
-| W2 | Core shape (breaking) | 🔨 | Combined with W3 in draft [#58](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/58) (2026-12-20); offline build, unit, egress and source checks pass. Removed-test ledger and runtime evidence remain |
-| W3 | LocalStack.Client decoupling and connection styles | 🔨 | Verify the packed consumer, runtime and Windows process cases on the combined revision |
+| W2 | Core shape (breaking) | 🔨 | Combined with W3 in draft [#58](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/58). Removed-test coverage is restored; slop-review fixes are in progress, then the trusted runtime pair and the packed-consumer check on the final revision. Release blocker: the provisional public `LocalStackServices` catalog (see Typed readiness) |
+| W3 | LocalStack.Client decoupling and connection styles | 🔨 | The Windows profile check runs in the unit suite; verify the packed consumer and runtime on the final #58 revision |
 | RR | Route by reach and the identity sentinel | 🔨 | Unit tests for sequential startup and late workloads pass on the combined revision; runtime evidence remains |
 | W4 | Dashboard, commands and inventory | 🔬 | Command set narrowed by X1, X2, X3, X6 and X7; builder picks the final set |
-| W5 | TypeScript and Go AppHosts using the same .NET implementation | 🔬 | X5 and X18 tested selected exports; verify every feature |
-| W6 | Startup initialization (#26) | 🔜 | No seed API; test native script mounts and a one-shot workload after W2 and W3 combine |
+| W5 | TypeScript and Go AppHosts using the same .NET implementation | 🔨 | ATS export surface and TypeScript and Go export contract check in [#61](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/61), reviewed; merges after #58. Then verify every feature |
+| W6 | Startup initialization (#26) | 🔨 | Native script mounts, ready-stage health gating and a one-shot seeder in [#60](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/60), review fixes pushed; merges after #58 |
 | W7 | Acceptance and runtime | 🔨 | Runs throughout; packed-package scenario and CDK asset scenario are open |
-| AZ | Azure preview ([#18][i18]) | 🔬 | In parallel with AWS, measure provisioner reuse against adoption, then local identity and dynamic ports on both backends |
-| FL | Floci backends for AWS and Azure | 🔬 | AWS image experiment: 24 passed, 2 failed, 8 not run. Qualify each backend through its own bridge. |
+| AZ | Azure preview ([#18][i18]) | 🔨 | Azure workload wiring and a Floci Azure CI run in [#63](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/63); re-review in progress with a fresh LocalStack Azure measurement. Template translation, health replacement and ARM outputs follow |
+| FL | Floci backends for AWS and Azure | 🔨 | Floci AWS backend in [#62](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/62): fixing a process-global CDK asset redirect that also rewrote S3 and STS clients with an explicit endpoint; Floci Azure in #63 |
 | W8 | Discoverability | 🔬 | Confirm outreach and package metadata timing |
 | W9 | Upstream | 🔬 | Drafts only; filing needs owner approval |
 
@@ -79,7 +79,7 @@ Remaining:
 - **Enable switch.** One configuration key per emulator kind. A disabled handle contributes no container, settings, waits or reference signal. Never retarget it to another vendor. Test switching by configuration with both handles declared and only one enabled. Without an enabled emulator the ordinary configuration applies to that cloud. Local AWS with real Azure and the reverse are allowed; verify with recording controls. The legacy host `LocalStack:*` section, `UseSsl` and `UseLegacyPorts` are removed. An explicit region beats `IAWSSDKConfig`; a session token becomes optional.
 - **Concrete return types.** `IResourceBuilder<LocalStackResource>` and the matching types for the other backends; `ILocalStackResource` is deleted. Emulator resources stop implementing `IResourceWithConnectionString` and expose endpoints; `WithReference(emulator)` stays as the container routing signal and dashboard edge (#12, [ADR 0007][adr7]). The builder records how polyglot AppHosts read the URL and region without a connection string.
 - **Container options.** The `LocalStackContainerOptions` mirror properties are removed in favour of Aspire's own APIs: lifetime, volumes, bind mounts, image, pull policy, environment. This closes the old container-options immutability question and the container-capability exposure question.
-- **Typed readiness.** Generate the full `AwsEmulatorService` enum from the [shared catalog](../ROADMAP.md#shared-aws-service-catalog) for `WithEagerServices`. Reject an explicit requirement before startup when the backend has no mapping or cannot report the service. Ordinary SDK use remains available. Keep vendor options such as activation on their own backend.
+- **Typed readiness.** Generate the full `AwsEmulatorService` enum from the [shared catalog](../ROADMAP.md#shared-aws-service-catalog) (Ledger `v1.1.0`) for `WithEagerServices`. #58 carries a provisional public `LocalStackServices` string catalog; 17.0 ships no public string fallback for service names, so replacing it blocks 17.0 stable. Reject an explicit requirement before startup when the backend has no mapping or cannot report the service. Ordinary SDK use remains available. Keep vendor options such as activation on their own backend.
 - **Activation.** For the qualified current image, recognize the exact Docker Hub alias `index.docker.io`. Preserve custom registries and legacy behavior. A missing required token leaves the emulator in `FailedToStart` with a diagnostic and no container. Never log the token.
 - **Registration.** Each entry method calls an idempotent bridge registration that subscribes once to the builder-phase `BeforeStartEvent`. Call order in the AppHost stops mattering (X17).
 - **Composition guard** runs first in that subscription and rejects forbidden combinations before DCP starts ([ADR 0003][adr3]): two emulators for one cloud (including another package's emulator resource for that cloud), an AWS emulator with DynamoDB Local, and a resource bound to the other cloud's emulator.
@@ -182,7 +182,7 @@ The old "LocalStack HQ" vision, made concrete for 17.0: resources running inside
 
 ### FL — Floci backends for AWS and Azure
 
-Owner decision, 2026-11-28: Floci ships as a backend inside each cloud package ([ADR 0002][adr2]). Not implemented.
+Owner decision, 2026-11-28: Floci ships as a backend inside each cloud package ([ADR 0002][adr2]). In progress: AWS in [#62](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/62), Azure in [#63](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/63).
 - **AWS:** as a plain image override, Floci 2.5.0 passed 24, failed 2 and did not run 8 of the 34 W1 integration tests (X10). Both failures expected LocalStack lazy loading. The [Client matrix](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/runs/46273479790) subsequently exercised Floci in CI. Hosting still needs a dedicated backend with no activation token and its own health, address, inventory and command behavior.
 - **Required services:** wait for initialization, then check the distinct external status keys requested. `running` on Floci means enabled. Do not disable other services or substitute CLI or configuration keys. At the tested pin STS, Signin and EC2 Instance Connect have mappings but no visible status. Reject explicit requirements for them before startup; leave ordinary SDK use alone. Recompute visibility from the same verified source snapshot on refresh.
 - **Network views:** recheck the current Floci AWS tag before assuming the 2.5.0 limitation. Test the configured endpoint and direct use of the returned queue URL from both networks. Prefer an Aspire-native solution for both. If one advertised URL cannot serve both, default to the allocated host address and document the container limitation. No new public address selector.
