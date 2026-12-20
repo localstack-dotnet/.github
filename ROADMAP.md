@@ -22,7 +22,7 @@ The flagship playground and Azure preview acceptance test use one AppHost where 
 | [BadgeSmith](https://github.com/localstack-dotnet/badge-smith) | Package and test badges; an integration consumer and deployment example. [Product roadmap][badge-roadmap]. |
 | [Serverless Demo](https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo) | End-to-end application examples. [Demo roadmap phases][demo-roadmap]. |
 
-The public NuGet stable baseline at review is **LocalStack.Client 3.0.0**, **LocalStack.Client.Extensions 3.0.0** (both published 2026-10-25, [release][client-release]) and **LocalStack.Aspire.Hosting 13.6.0** (published 2026-11-15, [release][aspire-release]). Aspire Hosting 17.0 is in preview: each push to its `release/17.0` integration branch publishes a `17.0.0-preview.N` package to GitHub Packages, not nuget.org. Release and consumer planning must check the intended feed/channel again. [Client feed][client-feed], [Extensions feed][extensions-feed], [Aspire feed][aspire-feed], [Aspire changelog][aspire-changelog].
+The public NuGet stable baseline at review is **LocalStack.Client 3.0.0**, **LocalStack.Client.Extensions 3.0.0** (both published 2026-10-25, [release][client-release]) and **LocalStack.Aspire.Hosting 13.6.0** (published 2026-11-15, [release][aspire-release]). The first public **AWS Service Ledger** release is **v1.1.0** (published 2026-12-20, [release][ledger-release]). Aspire Hosting 17.0 is in preview: each push to its `release/17.0` integration branch publishes a `17.0.0-preview.N` package to GitHub Packages, not nuget.org. Release and consumer planning must check the intended feed/channel again. [Client feed][client-feed], [Extensions feed][extensions-feed], [Aspire feed][aspire-feed], [Aspire changelog][aspire-changelog].
 
 ## Now — adopt Client 3.0.0 and close the image gap
 
@@ -42,9 +42,9 @@ Hosting 17.0 will remove its Client dependency while preserving the [Client conn
 
 ### Shared AWS service catalog
 
-The first public candidate is `v1.1.0`. `1.0.0` identifies the 133 imported rows; it needs no separate public release. The local candidate preserves those rows and appends 56. Seven historical identities have no current SDK client. The membership rule determines the count on each refresh.
+[`v1.1.0`][ledger-release] is the first public release, published from `release/1.0` on 2026-12-20 with `ledger.json`, both matrix views and `SHA256SUMS`. `1.0.0` identifies the 133 imported rows; it needs no separate public release. `v1.1.0` preserves those rows and appends 56. Seven historical identities have no current SDK client. The membership rule determines the count on each refresh.
 
-- **Ledger:** the import, generation and verification are integrated. Expansion, offline drift reporting, health-capture checks and release staging are local. Qualify new upstream versions and emulator health separately. Scheduled discovery, workflow permissions and publication are distinct work.
+- **Ledger:** the import, generation, verification, expansion, offline drift reporting, health-capture checks, release staging and baseline selection are integrated. Qualify new upstream versions and emulator health separately. Scheduled discovery and workflow permissions are distinct work. Releases are staged and published by hand as `docs/maintenance.md` describes.
 - **Consumers:** verify a released snapshot by tag, commit, schema and checksum. Client generates `AwsService` and metadata; Hosting generates `AwsEmulatorService` and backend maps. Each product controls its own pin and image tests. Scratch enum compilations do not establish either integration.
 - **Different promises:** a missing catalog row should not block ordinary Client creation. Hosting must reject an explicit readiness requirement when it cannot map or observe the service. Neither a listing nor a healthy status proves operation support.
 
@@ -112,6 +112,7 @@ Update this organization view when priorities, cross-product dependencies or evi
 [aspire-packages]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/13.6.0/Directory.Packages.props
 [aspire-nuspec]: https://api.nuget.org/v3-flatcontainer/localstack.aspire.hosting/13.6.0/localstack.aspire.hosting.nuspec
 [aspire-release]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/releases/tag/13.6.0
+[ledger-release]: https://github.com/localstack-dotnet/aws-service-ledger/releases/tag/v1.1.0
 [badge-packages]: https://github.com/localstack-dotnet/badge-smith/blob/fdf4c4a13df477bae6d4607ecfd922469faec2cc/Directory.Packages.props
 [demo-packages]: https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo/blob/6bc6fdfb6fa7c2691104cfd22e4f2a89525ee29a/Directory.Packages.props
 [demo-profile-project]: https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo/blob/6bc6fdfb6fa7c2691104cfd22e4f2a89525ee29a/src/LocalStack.Services.ProfileApi/LocalStack.Services.ProfileApi.csproj
