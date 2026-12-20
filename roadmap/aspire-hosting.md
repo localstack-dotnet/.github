@@ -22,7 +22,7 @@ This is the backlog and the agreed direction, not an implementation plan. In pro
 | ID | Workstream | Status | Next step |
 | --- | --- | --- | --- |
 | W1 | Foundation | 🔨 | Analyzer policy and CodeQL remain |
-| W2 | Core shape (breaking) | 🔨 | Combined with W3 on a local branch (2026-12-20); offline build, unit, egress and source checks pass. Push and PR need owner approval |
+| W2 | Core shape (breaking) | 🔨 | Combined with W3 in draft [#58](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/58) (2026-12-20); offline build, unit, egress and source checks pass. Removed-test ledger and runtime evidence remain |
 | W3 | LocalStack.Client decoupling and connection styles | 🔨 | Verify the packed consumer, runtime and Windows process cases on the combined revision |
 | RR | Route by reach and the identity sentinel | 🔨 | Unit tests for sequential startup and late workloads pass on the combined revision; runtime evidence remains |
 | W4 | Dashboard, commands and inventory | 🔬 | Command set narrowed by X1, X2, X3, X6 and X7; builder picks the final set |
