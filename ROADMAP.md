@@ -50,7 +50,7 @@ Hosting 17.0 will remove its Client dependency while preserving the [Client conn
 
 ### Client: 3.x candidates
 
-On `release/3.1` the endpoint and signing changes, legacy-port removal, mixed-version compatibility overload and shared Floci functional scenarios are integrated. Local changes add keyed registrations, options factories and callbacks, and move contributor builds to C# 15. Keep consumer targets and package minimums. Check older call sites separately: for C# 12 and earlier, name the options argument when a positional null would be ambiguous.
+On `release/3.1` the endpoint and signing changes, legacy-port removal, mixed-version compatibility overload and shared Floci functional scenarios are integrated. Merged on 2026-12-20: contributor builds on C# 15 with dependency servicing ([#100][client100]), and keyed registrations, options factories and session callbacks with AWS Setup registration parity ([#101][client101]). Keep consumer targets and package minimums. Check older call sites separately: for C# 12 and earlier, name the options argument when a positional null would be ambiguous.
 
 Next: finish catalog integration, check the AWS Setup surface and behavior on pinned and canary versions, compare with 3.0.0 binaries, and verify the same candidate on Windows, under Native AOT and against all three AWS runtime profiles. The daily Core/Setup canary leaves S3 pinned: validate the S3 bucket-region contract on every proposed S3 update. Decide how to schedule that check independently of Ledger generation. Publish migration notes for every break. A passing Client scenario does not establish Hosting or Azure support.
 
@@ -101,6 +101,8 @@ Update this organization view when priorities, cross-product dependencies or evi
 [aspire-adr2]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/docs/adr/0002-one-package-per-cloud.md
 [aspire-adr5]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/docs/adr/0005-one-connection-style-per-workload.md
 [client83]: https://github.com/localstack-dotnet/localstack-dotnet-client/pull/83
+[client100]: https://github.com/localstack-dotnet/localstack-dotnet-client/pull/100
+[client101]: https://github.com/localstack-dotnet/localstack-dotnet-client/pull/101
 [badge-roadmap]: roadmap/badgesmith.md
 [demo-roadmap]: https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo/blob/master/README.md#roadmap
 [aspire-changelog]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/13.6.0/CHANGELOG.md
