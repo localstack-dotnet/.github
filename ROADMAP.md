@@ -1,8 +1,16 @@
 # LocalStack .NET roadmap
 
-Last reviewed: 2026-11-28
+Cloud development direction updated 2026-12-19. The published baseline below was reviewed on 2026-11-28.
 
 This is the organization view of priorities and dependencies across the LocalStack .NET projects. **Now, Next and Later are planning stages, not release promises.** A proposal or open issue needs an accepted scope before delivery; merged source, a published package and verified runtime behavior are separate milestones. Product roadmaps own detailed sequencing and acceptance criteria: the Client keeps its open work in this file, while [Aspire Hosting](roadmap/aspire-hosting.md) and [BadgeSmith](roadmap/badgesmith.md) keep theirs under `roadmap/`. Product repositories hold current behavior and canon, not roadmaps.
+
+## Local cloud development
+
+Keep the application’s SDK calls and infrastructure declarations when moving between local development and the cloud. A developer should be able to start an AppHost, provision local resources and use them from the application. A running container alone cannot demonstrate that journey.
+
+Client configures AWS SDK clients and dependency injection, including the ordinary AWS path when emulation is disabled. It works independently of Aspire. Hosting connects infrastructure and workloads to the chosen emulator, including applications that use the AWS SDK directly. The [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger/blob/release/1.0/README.md#consumer-contract) lets each product generate its own service identifiers and ship independently.
+
+The flagship playground and Azure preview acceptance test use one AppHost where the same application consumes an SQS message and writes its bytes to Blob storage. Test both same-vendor and both mixed-vendor pairs. Each cloud has its own endpoint, identity and readiness checks. [Hosting acceptance](roadmap/aspire-hosting.md#w7--acceptance-and-runtime) defines the evidence required.
 
 ## Products and current baseline
 
@@ -10,6 +18,7 @@ This is the organization view of priorities and dependencies across the LocalSta
 | --- | --- |
 | [Client](https://github.com/localstack-dotnet/localstack-dotnet-client) | AWS client configuration for LocalStack and dependency injection. [Architecture and support boundary][client-platform]; current proposals below. |
 | [Aspire Hosting](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack) | AppHost integration, resources and application wiring. [Product roadmap][aspire-roadmap]. |
+| [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger) | Stable AWS service identities and vendor mappings. [Delivery and consumers](#shared-aws-service-catalog). |
 | [BadgeSmith](https://github.com/localstack-dotnet/badge-smith) | Package and test badges; an integration consumer and deployment example. [Product roadmap][badge-roadmap]. |
 | [Serverless Demo](https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo) | End-to-end application examples. [Demo roadmap phases][demo-roadmap]. |
 
@@ -27,13 +36,25 @@ The Client side is done: its functional suite runs every scenario against the la
 
 ### Aspire Hosting 17.0
 
-17.0 is a full release with breaking changes; 13.x gets no servicing. It adds Floci as a backend next to LocalStack, a separate Azure package, routing by reach with an identity sentinel, dashboard commands and inventory, and TypeScript and Go AppHosts. The [product roadmap][aspire-roadmap] lists every workstream, the open issues and the open decisions; the hosting repository's [ADRs][aspire-adr] record the composition decisions.
+17.0 is a full release with breaking changes; 13.x gets no servicing. Stable `LocalStack.Aspire.Hosting` for AWS can ship independently of `LocalStack.Aspire.Hosting.Azure`. Azure preview requires both LocalStack and Floci for Azure. Advance Azure verification alongside AWS integration. The [product roadmap][aspire-roadmap] also covers auto-wiring, identity checks, dashboard commands and inventory, first-class TypeScript and Go AppHosts sharing the .NET implementation, and startup initialization. The [ADRs][aspire-adr] record the composition decisions.
 
-**Cross-product dependency:** Hosting 17.0 removes its LocalStack.Client package dependency. On the LocalStack.Client connection style it sets the `LocalStack__*` settings and the standard AWS endpoint and region settings to identical values. The published Client 3.0.0 already handles that case; a Client contract test that pins it on every AWS backend is a prerequisite of Hosting 17.0. No new Client release is needed for it.
+Hosting 17.0 will remove its Client dependency while preserving the [Client connection style][aspire-adr5]. The identical endpoint and region contract is covered in the Client integration branch. Hosting can validate that behavior against Client 3.0.0 without waiting for a new Client release.
+
+### Shared AWS service catalog
+
+The first public candidate is `v1.1.0`. `1.0.0` identifies the 133 imported rows; it needs no separate public release. The local candidate preserves those rows and appends 56. Seven historical identities have no current SDK client. The membership rule determines the count on each refresh.
+
+- **Ledger:** the import, generation and verification are integrated. Expansion, offline drift reporting, health-capture checks and release staging are local. Qualify new upstream versions and emulator health separately. Scheduled discovery, workflow permissions and publication are distinct work.
+- **Consumers:** verify a released snapshot by tag, commit, schema and checksum. Client generates `AwsService` and metadata; Hosting generates `AwsEmulatorService` and backend maps. Each product controls its own pin and image tests. Scratch enum compilations do not establish either integration.
+- **Different promises:** a missing catalog row should not block ordinary Client creation. Hosting must reject an explicit readiness requirement when it cannot map or observe the service. Neither a listing nor a healthy status proves operation support.
 
 ### Client: 3.x candidates
 
-[Native AWS endpoint overrides (#27)][client27] can silently route traffic to a different LocalStack instance than `ServiceURL` reports when the values conflict; [presigned S3 URLs (#50)][client50] point at real AWS in the default proxy mode (confirmed on 3.0.0; `useServiceUrl: true` is the workaround). Both are Client workstream items and do not gate Hosting 17.0. Add the identical-value contract test above. Follow-ups from [#83][client83]: decide whether publishing an equal or lower package version should fail instead of warning (the current policy warns); and close two CloudFormation test gaps: no test asserts that the provisioning completion task is canceled, and the per-phase polling deadline is not a cap on the total wait.
+On `release/3.1` the endpoint and signing changes, legacy-port removal, mixed-version compatibility overload and shared Floci functional scenarios are integrated. Local changes add keyed registrations, options factories and callbacks, and move contributor builds to C# 15. Keep consumer targets and package minimums. Check older call sites separately: for C# 12 and earlier, name the options argument when a positional null would be ambiguous.
+
+Next: finish catalog integration, check the AWS Setup surface and behavior on pinned and canary versions, compare with 3.0.0 binaries, and verify the same candidate on Windows, under Native AOT and against all three AWS runtime profiles. The daily Core/Setup canary leaves S3 pinned: validate the S3 bucket-region contract on every proposed S3 update. Decide how to schedule that check independently of Ledger generation. Publish migration notes for every break. A passing Client scenario does not establish Hosting or Azure support.
+
+In 3.0.0, [conflicting endpoint settings (#27)][client27] can send traffic somewhere other than the reported URL. The 3.1 integration branch honors the SDK's resolved endpoint. [Presigned S3 URLs (#50)][client50] still name AWS in proxy mode. Use an explicit endpoint: the old call argument in 3.0.0 becomes the `UseServiceUrl` configuration setting in 3.1. Neither issue gates Hosting 17.0. Follow-ups from [#83][client83]: decide whether publishing an equal or lower package version should fail instead of warning (the current policy warns); and close two CloudFormation test gaps: no test asserts that the provisioning completion task is canceled, and the per-phase polling deadline is not a cap on the total wait.
 
 ## Next — execute validated upgrades and consumer adoption
 
@@ -53,8 +74,8 @@ For each accepted upgrade, qualify the relevant client creation/configuration, A
 
 | Lane | Candidate groups and boundaries |
 | --- | --- |
-| Client configuration | [Application environment precedence (#25)][client25] is a non-breaking candidate. [Legacy-port removal (#26)][client26] is breaking and belongs to a future major. Configuration parity (#32) was closed as not planned on 2026-10-25. To be considered: a public backend-listing field on the service catalog (`AwsServiceEndpointMetadata.ListedBy` with a `ListingSnapshot` that names the vendor source, version and date, possibly `[Experimental]` at first). The 3.1 plan publishes the LocalStack and Floci listing as a generated matrix document and an XML doc line, not as a typed field. |
-| Aspire Hosting after 17.0 | All seven open issues ([#12][aspire12], [#18][aspire18], [#24][aspire24], [#25][aspire25], [#26][aspire26], [#34][aspire34], [#35][aspire35]) are planned to close in 17.0, so nothing is deferred past it yet. Real-cloud hybrid is explicitly unsupported; GCP is not in 17.0. Upstream reports and seams are in the product roadmap's W9 and the [upstream watch][aspire-upstream]. [Product roadmap][aspire-roadmap]. |
+| Client configuration | [Application environment precedence (#25)][client25] is a non-breaking candidate. [Legacy-port removal (#26)][client26] landed on the 3.1 integration branch and needs migration guidance. Configuration parity (#32) was closed as not planned on 2026-10-25. To be considered: a public backend-listing field on the service catalog (`AwsServiceEndpointMetadata.ListedBy` with a `ListingSnapshot` that names the vendor source, version and date, possibly `[Experimental]` at first). The 3.1 plan publishes the LocalStack and Floci listing as a generated matrix document and an XML doc line, not as a typed field. |
+| Aspire Hosting after 17.0 | The 17.0 workstreams target [#12][aspire12], [#18][aspire18], [#24][aspire24], [#25][aspire25], [#26][aspire26], [#34][aspire34] and [#35][aspire35]. Azure #18 follows the Azure preview, independently of AWS stable. Mixing real and emulated resources within a single cloud is unsupported; using different clouds independently is allowed. GCP is outside 17.0. See [W9][aspire-roadmap] and [Upstream Watch][aspire-upstream]. |
 | BadgeSmith | Qualify exact deployed artifact/source and effective hosted runtime before claiming ARM64/AL2023 or INIT/memory improvements. The [deploy-and-smoke workflow succeeded][badge-deploy]; complete provenance and performance remain unproven. Keep measurement design separate from a deferred performance CLI. Operational candidates include logging, retention/PITR, abuse controls, retries/alerts and publication/action polish. [#1][badge1] is a preventive route-buffer guard; [#4][badge4] requests CI prerelease-channel selection. [Product roadmap][badge-roadmap]. |
 | Serverless Demo | Its foundation is complete in source. Lambda deployment, API Gateway, Blazor UI and modular CDK examples precede proposed tests/CI, a CloudFormation alternative and advanced multi-region/EventBridge/Step Functions scenarios in its [own phases][demo-roadmap]. The [production-deployment question (#8)][demo8] does not accept that scope or promise an AWS rollout. |
 
@@ -62,8 +83,8 @@ Completed repairs and rejected approaches stay in product history. In particular
 
 ## Needs decision — scope and supporting repositories
 
-- **Support and acceptance:** the Client AOT/framework contract and its image matrix/CI identity were decided in 3.0.0 ([platform boundary][client-platform]). Still open: the breaking-change migration policy for a future Client major (for example #26, and the Client's role next to the AWS SDK's own `AWS_ENDPOINT_URL` support), Aspire's current-image matrix, the Aspire Hosting 17.0 stable bar, and product-specific acceptance criteria. Hosting 17.0's connection styles are decided ([ADR 0005][aspire-adr5]).
-- **Product direction:** LocalStack for Azure ([Aspire #18][aspire18]) is a separate Azure package in the Aspire Hosting repository (owner decision, 2026-11-28, [ADR 0002][aspire-adr2]); its release channel and the package IDs are open in the [product roadmap][aspire-roadmap]. Still open: distinguish demo examples from production deployment guidance.
+- **Support and acceptance:** retain the Client [platform boundary][client-platform]. Confirm the exact release gates for AWS stable and Azure preview from [runtime evidence](roadmap/aspire-hosting.md#open-decisions). The release channels and [AWS connection styles][aspire-adr5] are decided. The products qualify image tags independently.
+- **Product direction.** The [Azure preview](roadmap/aspire-hosting.md#az--azure-package) addresses [Aspire #18][aspire18] in the same repository as AWS. Keep demo examples distinct from production deployment guidance.
 - **Supporting repositories:** [localstack-docs][docs-readme] contains [documentation content][docs-content] despite its starter README; maintenance/upstream ownership needs clarification before README cleanup, coverage/tutorial polish or Glue/MSK examples become organization commitments. [akkadotnet-code-samples][akka-readme] credits and routes readers to Petabridge; its maintenance role is also pending. Existing inventory-change code does not become backlog merely because nearby comments say TODO.
 - **Historical repositories:** archived [localstack-nuget-badge-lambda][old-badge-readme] is superseded by BadgeSmith; archived [localstack-awscli-local][old-cli-readme] preserves the old CLI wrapper. Neither is scheduled for reactivation. Historical badge queries/Gist contracts require a new consumer need before any parity work is proposed.
 
@@ -76,9 +97,9 @@ Update this organization view when priorities, cross-product dependencies or evi
 [extensions-feed]: https://api.nuget.org/v3-flatcontainer/localstack.client.extensions/index.json
 [aspire-feed]: https://api.nuget.org/v3-flatcontainer/localstack.aspire.hosting/index.json
 [aspire-roadmap]: roadmap/aspire-hosting.md
-[aspire-adr]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/README.md
-[aspire-adr2]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0002-one-package-per-cloud.md
-[aspire-adr5]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/d65fc7c53a96eb1cce094d85974115d3cb34edba/docs/adr/0005-one-connection-style-per-workload.md
+[aspire-adr]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/docs/adr/README.md
+[aspire-adr2]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/docs/adr/0002-one-package-per-cloud.md
+[aspire-adr5]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/blob/release/17.0/docs/adr/0005-one-connection-style-per-workload.md
 [client83]: https://github.com/localstack-dotnet/localstack-dotnet-client/pull/83
 [badge-roadmap]: roadmap/badgesmith.md
 [demo-roadmap]: https://github.com/localstack-dotnet/localstack-serverless-dotnet-demo/blob/master/README.md#roadmap
