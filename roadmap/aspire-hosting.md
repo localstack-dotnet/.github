@@ -23,7 +23,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 - **Two packages.** `LocalStack.Aspire.Hosting` for AWS becomes stable and does not wait for Azure. `LocalStack.Aspire.Hosting.Azure` is a preview. Each has LocalStack and Floci as an emulator.
 - **Previews.** Each push to `release/17.0` that passes every check publishes `17.0.0-preview.N` to GitHub Packages.
 - **AWS stable needs** all checks green on the same commit, on both target frameworks: Floci, the older LocalStack image, the current one, and a real request through the built package. It also needs the upload of CDK files, which waits for a [decision](#open-decisions).
-- **The Azure preview needs** Storage with blobs, queues and tables and one other service on each Azure emulator, and one app that uses AWS and Azure together.
+- **The Azure preview needs** Storage with blobs, queues and tables and one other service on each Azure emulator, and one app that uses AWS and Azure together. All of this works. What is left is to publish it.
 
 ## Status
 
@@ -37,7 +37,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 | W5 | AppHosts in TypeScript and Go | 🔨 | [CDK stacks, Azure on LocalStack](#w5--apphosts-in-typescript-and-go) |
 | W6 | Data that exists before the apps start | ✅ | |
 | W7 | Acceptance and runtime | 🔨 | [CDK files, packages, test gaps](#w7--acceptance-and-runtime) |
-| AZ | Azure package | 🔨 | [AWS and Azure together on LocalStack, tests in CI](#az--azure-package) |
+| AZ | Azure package | 🔨 | [Tests of LocalStack Azure in CI, a published preview](#az--azure-package) |
 | FL | Floci as an emulator for AWS and Azure | ✅ | A newer Floci version, see [W7](#w7--acceptance-and-runtime) |
 | W8 | Being found | 🔨 | [README, listings](#w8--being-found) |
 | W9 | Upstream | 🔨 | [Reports and drafts](#w9--upstream) |
@@ -75,11 +75,10 @@ Both languages declare every emulator, deploy a CloudFormation template and use 
 
 ### AZ — Azure package
 
-Apps use Aspire's own resources and the normal Azure clients, on the machine and in a container: blobs, queues and tables on both emulators, Key Vault on LocalStack and AI Search on Floci. The
+Apps use Aspire's own resources and the normal Azure clients, on the machine and in a container: blobs, queues and tables on both emulators, Key Vault on LocalStack and AI Search on Floci. One app can use AWS and Azure together, with every pair of emulators. The
 [guide][guide-azure] says what does not work, such as Key Vault on Floci. Left for the preview ([#18][i18]):
 
-- **AWS and Azure in one app** with LocalStack Azure. With Floci Azure it works, also beside LocalStack for AWS.
-- **LocalStack Azure in CI.** Its test passes by hand today, for all of these services; the [feature table][table] says why.
+- **LocalStack Azure in CI.** Its tests pass by hand today, for all of these services and for AWS and Azure in one app; the [feature table][table] says why.
 - **A published preview,** see [W7](#w7--acceptance-and-runtime).
 
 Every other Azure service can be declared, but was not tried.
