@@ -21,7 +21,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 
 - **17.0 is a full release with breaking changes.** 13.x gets no servicing. `master` stays on 13.6.0 until the maintainer merges [#54][pr54].
 - **Two packages.** `LocalStack.Aspire.Hosting` for AWS becomes stable and does not wait for Azure. `LocalStack.Aspire.Hosting.Azure` is a preview. Each has LocalStack and Floci as an emulator.
-- **Previews.** Each push to `release/17.0` that passes every check publishes `17.0.0-preview.N` to GitHub Packages.
+- **Previews.** Each push to `release/17.0` that passes every check publishes `17.0.0-preview.N` of the AWS package to GitHub Packages. The Azure package gets its previews the same way next.
 - **AWS stable needs** all checks green on the same commit, on both target frameworks: Floci, the older LocalStack image, the current one, and a real request through the built package. It also needs the upload of CDK files, which waits for a [decision](#open-decisions).
 - **The Azure preview needs** Storage with blobs, queues and tables and one other service on each Azure emulator, and one app that uses AWS and Azure together. All of this works. What is left is to publish it.
 
@@ -54,7 +54,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 
 The dashboard shows what is inside an emulator, for AWS and for Azure, and a command lists it. Its Azure rows have no link to the real Azure portal. On AWS, more commands look at messages, send, upload, invoke, create a queue or a bucket, and empty a queue. The rules are in [ADR 0008][adr8].
 
-- **More commands for Azure** are an [open decision](#open-decisions).
+- **More commands for Azure** are part of 17.0.
 - **Next:** a link to the vendor's own page for exactly this emulator, and a local shell for Azure.
 
 ### W5 — AppHosts in TypeScript and Go
@@ -67,7 +67,7 @@ Both languages declare every emulator, deploy a CloudFormation template and use 
 ### W7 — Acceptance and runtime
 
 - **Files of a CDK stack.** `Aspire.Hosting.AWS` does not upload them, on any emulator, so a stack that needs them fails. AWS has our [report][aws259] with the offer of a pull request.
-- **Packages.** Both built packages run in AppHosts of their own on every pull request, together and with Floci. The Azure package is not published yet, also not as a preview.
+- **Packages.** Both built packages run in AppHosts of their own on every pull request, together and with Floci. The previews of the Azure package are decided and come next.
 - **Floci 2.7.0** in place of 2.5.0. It needs a new release of the [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger), because the list of services comes from there.
 - **The current LocalStack image.** Check the newest version before the release, and only then change the default.
 - **One cloud local, the other one real,** in both directions: allowed, and not tested yet.
@@ -117,7 +117,6 @@ Every other Azure service can be declared, but was not tried.
 ## Open decisions
 
 - **CDK files before AWS stable.** If AWS has not fixed the upload when everything else is ready: does 17.0 ship without it, or does our package upload the files itself?
-- **Commands for Azure in the dashboard:** which ones, beside the list.
 - **`WithDataVolume` for LocalStack.** It was removed, because LocalStack returned incomplete S3 files after its container was replaced. Recommendation: confirm the removal and keep the [entry in Upstream Watch][upstream-s3].
 - **Announcements and package metadata:** which channels, and when.
 
