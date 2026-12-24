@@ -94,7 +94,7 @@ Every other Azure service can be declared, but was not tried.
 
 [Upstream Watch][upstream] describes each problem and links the reports. Nothing is sent without the maintainer's word.
 
-- **Reported:** files of a CDK stack ([aws 259][aws259]), the old Lambda test tool ([aws 258][aws258]), folders that the CDK leaves behind ([jsii 5386][jsii5386]), two AppHosts that create the same file ([aspire 23528][aspire23528]).
+- **Reported:** files of a CDK stack ([aws 259][aws259]), the old Lambda test tool ([aws 258][aws258]), folders that the CDK leaves behind ([jsii 5386][jsii5386]), two AppHosts that create the same file ([aspire 23528][aspire23528]), links to the real Azure portal ([aspire 23584][aspire23584]), and two gaps of Key Vault on Floci ([floci-az 1067][floci1067], [1068][floci1068]).
 - **Drafts, not sent:**
   - AWS integration: a setting for the endpoint and the keys in `IAWSSDKConfig` or in the upload of CDK files; the API Gateway tool that overwrites a route when one function has several; the S3 removal helper that calls the creation helper.
   - Aspire: a public setting for the address and the login of Azure deployments; stopping the AppHost should cancel a running deployment; a hook after the hosted services have started and before the orchestrator prepares.
@@ -150,6 +150,9 @@ Every other Azure service can be declared, but was not tried.
 [aws259]: https://github.com/aws/integrations-on-dotnet-aspire-for-aws/issues/259
 [jsii5386]: https://github.com/aws/jsii/issues/5386
 [aspire23528]: https://github.com/microsoft/aspire/issues/23528
+[aspire23584]: https://github.com/microsoft/aspire/issues/23584
+[floci1067]: https://github.com/floci-io/floci-az/issues/1067
+[floci1068]: https://github.com/floci-io/floci-az/issues/1068
 [i12]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/12
 [i18]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/18
 [i24]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/24
