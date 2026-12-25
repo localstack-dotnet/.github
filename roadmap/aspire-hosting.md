@@ -33,7 +33,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 | W2 | One line that declares the emulator, in any order | ✅ | |
 | W3 | No dependency on LocalStack.Client; a choice of connection styles | ✅ | |
 | RR | Programs are pointed at the emulator without a reference, and real keys and addresses are refused | ✅ | |
-| W4 | Dashboard and commands | 🔨 | [Commands for Azure, links, a shell](#w4--dashboard-and-commands) |
+| W4 | Dashboard and commands | 🔨 | [Links, a shell](#w4--dashboard-and-commands) |
 | W5 | AppHosts in TypeScript and Go | 🔨 | [CDK stacks, Azure on LocalStack](#w5--apphosts-in-typescript-and-go) |
 | W6 | Data that exists before the apps start | ✅ | |
 | W7 | Acceptance and runtime | 🔨 | [CDK files, packages, test gaps](#w7--acceptance-and-runtime) |
@@ -52,9 +52,8 @@ This page says what is done, what comes next and what is not decided yet. It doe
 
 ### W4 — Dashboard and commands
 
-The dashboard shows what is inside an emulator, for AWS and for Azure, and a command lists it. Its Azure rows have no link to the real Azure portal. On AWS, more commands look at messages, send, upload, invoke, create a queue or a bucket, and empty a queue. The rules are in [ADR 0008][adr8].
+The dashboard shows what is inside an emulator, for AWS and for Azure, and a command lists it. Its Azure rows have no link to the real Azure portal. More commands look at messages, send, upload, create a queue and a bucket or container, and empty a queue, on AWS and in an Azure storage account. On AWS, one more invokes a function. The rules are in [ADR 0008][adr8].
 
-- **More commands for Azure** are part of 17.0.
 - **Next:** a link to the vendor's own page for exactly this emulator, and a local shell for Azure.
 
 ### W5 — AppHosts in TypeScript and Go
