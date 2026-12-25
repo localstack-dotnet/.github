@@ -106,7 +106,7 @@ Every other Azure service can be declared, but was not tried.
 | Issue | Topic |
 | --- | --- |
 | [#12][i12] | The emulator exposes endpoints and no connection string |
-| [#18][i18] | Azure; closes with the Azure preview, not with AWS stable |
+| [#18][i18] | Azure; closes with the first Azure package on NuGet.org, not with AWS stable |
 | [#24][i24] | `LOCALSTACK_HOST` and the port |
 | [#25][i25] | The activation token of the current image |
 | [#26][i26] | An SES identity before the apps start; the [guide][guide-startup] shows how |
