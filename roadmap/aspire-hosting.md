@@ -37,7 +37,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 | W5 | AppHosts in TypeScript and Go | 🔨 | [CDK stacks, Azure on LocalStack](#w5--apphosts-in-typescript-and-go) |
 | W6 | Data that exists before the apps start | ✅ | |
 | W7 | Acceptance and runtime | 🔨 | [CDK files, packages, test gaps](#w7--acceptance-and-runtime) |
-| AZ | Azure package | 🔨 | [Tests of LocalStack Azure in CI](#az--azure-package) |
+| AZ | Azure package | ✅ | [The first release on NuGet.org](#az--azure-package) |
 | FL | Floci as an emulator for AWS and Azure | ✅ | A newer Floci version, see [W7](#w7--acceptance-and-runtime) |
 | W8 | Being found | 🔨 | [README, listings](#w8--being-found) |
 | W9 | Upstream | 🔨 | [Reports and drafts](#w9--upstream) |
@@ -74,12 +74,10 @@ Both languages declare every emulator, deploy a CloudFormation template and use 
 
 ### AZ — Azure package
 
-Apps use Aspire's own resources and the normal Azure clients, on the machine and in a container: blobs, queues and tables on both emulators, Key Vault on LocalStack and AI Search on Floci. One app can use AWS and Azure together, with every pair of emulators. The
-[guide][guide-azure] says what does not work, such as Key Vault on Floci. Left ([#18][i18]):
+Apps use Aspire's own resources and the normal Azure clients, on the machine and in a container: blobs, queues and tables on both emulators, Key Vault on LocalStack and AI Search on Floci. One app can use AWS and Azure together, with every pair of emulators. CI tests this on Floci and, since 25 December, on LocalStack Azure. The
+[guide][guide-azure] says what does not work, such as Key Vault on Floci. Every other Azure service can be declared, but was not tried.
 
-- **LocalStack Azure in CI.** Its tests pass by hand today, for all of these services and for AWS and Azure in one app; the [feature table][table] says why.
-
-Every other Azure service can be declared, but was not tried.
+Left: the first release on NuGet.org ([#18][i18]).
 
 ### W8 — Being found
 
@@ -107,9 +105,8 @@ Every other Azure service can be declared, but was not tried.
 | [#12][i12] | The emulator exposes endpoints and no connection string |
 | [#18][i18] | Azure; closes with the first Azure package on NuGet.org, not with AWS stable |
 | [#24][i24] | `LOCALSTACK_HOST` and the port |
-| [#25][i25] | The activation token of the current image |
 | [#26][i26] | An SES identity before the apps start; the [guide][guide-startup] shows how |
-| [#34][i34] | Two emulators with one name for the health check |
+| [#34][i34] | Two emulators with one name for the health check. Fixed in 13.6.0; 17.0 allows one enabled AWS emulator |
 | [#35][i35] | `DOCKER_HOST` without the Docker socket |
 
 ## Open decisions
@@ -154,7 +151,6 @@ Every other Azure service can be declared, but was not tried.
 [i12]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/12
 [i18]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/18
 [i24]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/24
-[i25]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/25
 [i26]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/26
 [i34]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/34
 [i35]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/issues/35
