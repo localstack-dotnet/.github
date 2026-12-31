@@ -22,7 +22,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 - **17.0 is a full release with breaking changes.** 13.x gets no servicing. `master` stays on 13.6.0 until the maintainer merges [#54][pr54].
 - **Two packages.** `LocalStack.Aspire.Hosting` for AWS becomes stable and does not wait for Azure. `LocalStack.Aspire.Hosting.Azure` is a preview. Each has LocalStack and Floci as an emulator.
 - **Previews.** Each push to `release/17.0` that passes every check publishes `17.0.0-preview.N` of both packages to GitHub Packages.
-- **AWS stable needs** all checks green on the same commit, on both target frameworks: Floci, the older LocalStack image, the current one, and a real request through the built package. It also needs the upload of CDK files, which waits for a [decision](#open-decisions).
+- **AWS stable needs** all checks green on the same commit, on both target frameworks: Floci, the older LocalStack image, the current one, and a real request through the built package.
 - **The Azure preview needs** Storage with blobs, queues and tables and one other service on each Azure emulator, and one app that uses AWS and Azure together. All of this works, and the previews are out.
 
 ## Status
@@ -36,7 +36,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 | W4 | Dashboard and commands | 🔨 | [Links, a shell](#w4--dashboard-and-commands) |
 | W5 | AppHosts in TypeScript and Go | 🔨 | [CDK stacks, Azure on LocalStack](#w5--apphosts-in-typescript-and-go) |
 | W6 | Data that exists before the apps start | ✅ | |
-| W7 | Acceptance and runtime | 🔨 | [CDK files, packages, test gaps](#w7--acceptance-and-runtime) |
+| W7 | Acceptance and runtime | 🔨 | [Packages, test gaps](#w7--acceptance-and-runtime) |
 | AZ | Azure package | ✅ | [The first release on NuGet.org](#az--azure-package) |
 | FL | Floci as an emulator for AWS and Azure | ✅ | A newer Floci version, see [W7](#w7--acceptance-and-runtime) |
 | W8 | Being found | 🔨 | [README, listings](#w8--being-found) |
@@ -54,22 +54,21 @@ This page says what is done, what comes next and what is not decided yet. It doe
 
 The dashboard shows what is inside an emulator, for AWS and for Azure, and a command lists it. Its Azure rows have no link to the real Azure portal. More commands look at messages, send, upload, create a queue and a bucket or container, and empty a queue, on AWS and in an Azure storage account. On AWS, one more invokes a function. The rules are in [ADR 0008][adr8].
 
-- **Next:** a link to the vendor's own page for exactly this emulator, and a local shell for Azure.
+- **Next:** a link to Floci's own page for exactly this emulator, and a local shell for Azure. LocalStack gets no link: the maintainer decided on 2026-12-31 that our dashboard rows take the place of its web site.
 
 ### W5 — AppHosts in TypeScript and Go
 
 Both languages declare every emulator, deploy a CloudFormation template and use Azure Storage on Floci. Left:
 
-- A CDK stack that is written in the AppHost's own language. Aspire cannot hand it over today; the [guide][guide-polyglot] shows a way with `cdk synth`.
+- A method that takes a CDK stack of the AppHost's own language. Today the CDK writes the stack to a folder, and the AppHost [adds it from there][guide-polyglot], with its files. We [asked AWS][aws262] for such a method.
 - Azure resources on LocalStack.
 
 ### W7 — Acceptance and runtime
 
-- **Files of a CDK stack.** `Aspire.Hosting.AWS` does not upload them, on any emulator, so a stack that needs them fails. AWS has our [report][aws259] with the offer of a pull request.
+- **Files of a CDK stack.** Our package uploads them to the emulator. With the emulator off, nobody uploads them; 17.0 does not wait for that. AWS has our [fix for C#][aws261].
 - **Packages.** Both built packages run in AppHosts of their own on every pull request, together and with Floci. Previews of both are on GitHub Packages.
 - **Floci 2.7.0** in place of 2.5.0. It needs a new release of the [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger), because the list of services comes from there.
 - **The current LocalStack image.** Check the newest version before the release, and only then change the default.
-- **One cloud local, the other one real,** in both directions: allowed, and not tested yet.
 - **Not explained yet:** a timeout of a redirect in October, and an old note about a failing SQS test. Both need a new failing run before anybody changes code, raises a timeout or skips a test.
 
 ### AZ — Azure package
@@ -90,7 +89,7 @@ Left: the first release on NuGet.org ([#18][i18]).
 
 [Upstream Watch][upstream] describes each problem and links the reports. Nothing is sent without the maintainer's word.
 
-- **Reported:** files of a CDK stack ([aws 259][aws259]), the old Lambda test tool ([aws 258][aws258]), folders that the CDK leaves behind ([jsii 5386][jsii5386]), two AppHosts that create the same file ([aspire 23528][aspire23528]), links to the real Azure portal ([aspire 23584][aspire23584]), and two gaps of Key Vault on Floci ([floci-az 1067][floci1067], [1068][floci1068]).
+- **Reported:** files of a CDK stack ([aws 259][aws259], with our fix [261][aws261]), CloudFormation and the CDK in TypeScript and Go ([aws 262][aws262]), the old Lambda test tool ([aws 258][aws258]), folders that the CDK leaves behind ([jsii 5386][jsii5386]), two AppHosts that create the same file ([aspire 23528][aspire23528]), links to the real Azure portal ([aspire 23584][aspire23584]), and two gaps of Key Vault on Floci ([floci-az 1067][floci1067], [1068][floci1068]).
 - **Drafts, not sent:**
   - AWS integration: a setting for the endpoint and the keys in `IAWSSDKConfig` or in the upload of CDK files; the API Gateway tool that overwrites a route when one function has several; the S3 removal helper that calls the creation helper.
   - Aspire: a public setting for the address and the login of Azure deployments; stopping the AppHost should cancel a running deployment; a hook after the hosted services have started and before the orchestrator prepares.
@@ -111,7 +110,6 @@ Left: the first release on NuGet.org ([#18][i18]).
 
 ## Open decisions
 
-- **CDK files before AWS stable.** If AWS has not fixed the upload when everything else is ready: does 17.0 ship without it, or does our package upload the files itself?
 - **`WithDataVolume` for LocalStack.** It was removed, because LocalStack returned incomplete S3 files after its container was replaced. Recommendation: confirm the removal and keep the [entry in Upstream Watch][upstream-s3].
 - **Announcements and package metadata:** which channels, and when.
 
@@ -143,6 +141,8 @@ Left: the first release on NuGet.org ([#18][i18]).
 [pr54]: https://github.com/localstack-dotnet/dotnet-aspire-for-localstack/pull/54
 [aws258]: https://github.com/aws/integrations-on-dotnet-aspire-for-aws/issues/258
 [aws259]: https://github.com/aws/integrations-on-dotnet-aspire-for-aws/issues/259
+[aws261]: https://github.com/aws/integrations-on-dotnet-aspire-for-aws/pull/261
+[aws262]: https://github.com/aws/integrations-on-dotnet-aspire-for-aws/issues/262
 [jsii5386]: https://github.com/aws/jsii/issues/5386
 [aspire23528]: https://github.com/microsoft/aspire/issues/23528
 [aspire23584]: https://github.com/microsoft/aspire/issues/23584
