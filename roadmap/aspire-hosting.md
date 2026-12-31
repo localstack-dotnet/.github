@@ -54,7 +54,7 @@ This page says what is done, what comes next and what is not decided yet. It doe
 
 The dashboard shows what is inside an emulator, for AWS and for Azure, and a command lists it. Its Azure rows have no link to the real Azure portal. More commands look at messages, send, upload, create a queue and a bucket or container, and empty a queue, on AWS and in an Azure storage account. On AWS, one more invokes a function. The rules are in [ADR 0008][adr8].
 
-- **Next:** a link to the vendor's own page for exactly this emulator, and a local shell for Azure.
+- **Next:** a link to Floci's own page for exactly this emulator, and a local shell for Azure. LocalStack gets no link: the maintainer decided on 2026-12-31 that our dashboard rows take the place of its web site.
 
 ### W5 — AppHosts in TypeScript and Go
 
